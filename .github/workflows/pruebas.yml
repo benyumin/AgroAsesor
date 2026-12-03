@@ -1,0 +1,48 @@
+# Pruebas automáticas de AgroAsesor: corren en cada PR y en cada push a main, sobre el código de
+# «FASE 2/Evidencias Proyecto/Evidencias de sistema/Aplicación». Usan SQLite temporal: no tocan Supabase.
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APP: FASE 2/Evidencias Proyecto/Evidencias de sistema/Aplicación
+
+jobs:
+  django:
+    name: Django
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:////tmp/agroasesor-ci.sqlite3
+      DJANGO_SECRET_KEY: clave-solo-para-pruebas-de-ci
+      DJANGO_DEBUG: 'True'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: ${{ env.APP }}
+        run: pip install -r requirements.txt
+      - name: Suite completa de Django
+        working-directory: ${{ env.APP }}
+        run: python manage.py test core
+
+  api-flask:
+    name: API Flask (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: ${{ env.APP }}/backend_flask
+        run: pip install -r requirements-dev.txt
+      - name: pytest
+        working-directory: ${{ env.APP }}/backend_flask
+        run: python -m pytest -q
