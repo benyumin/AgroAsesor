@@ -6,7 +6,7 @@ sale de fuentes verificadas (SAG, ODEPA, INIA y etiquetas de fabricante), sin da
 
 Proyecto de título APT122, Ingeniería en Informática, Duoc UC.
 
-**Página publicada:** https://agroasesor.vercel.app
+**Página publicada:** https://agroasesor-ecru.vercel.app/
 
 ## Equipo
 
