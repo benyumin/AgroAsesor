@@ -1,0 +1,696 @@
+/* Reportes del campo: pestañas, filtros, indicadores, gráficos (CSS puro), tablas e impresión.
+   Usa los colores y radios de tema-figma.css. */
+
+.page-hero .toolbar .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-hero .toolbar svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---------- Pestañas de reporte ---------- */
+.report-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.report-tab {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.report-tab:hover {
+    border-color: var(--green-light);
+}
+
+.report-tab:focus-visible {
+    outline: 3px solid var(--green-light);
+    outline-offset: 2px;
+}
+
+.report-tab-ico {
+    display: grid;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.report-tab-ico svg {
+    width: 20px;
+    height: 20px;
+}
+
+.report-tab > span:last-child {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.report-tab strong {
+    color: var(--green-dark);
+    font-size: 0.95rem;
+}
+
+.report-tab small {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.3;
+}
+
+.report-tab.is-active {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+    background: #f7fcf9;
+}
+
+.report-tab.is-active .report-tab-ico {
+    background: var(--green);
+    color: #fff;
+}
+
+/* ---------- Filtros ---------- */
+.report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 12px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+}
+
+.report-filters .field {
+    flex: 1 1 170px;
+    min-width: 0;
+    margin: 0;
+}
+
+.report-filters .check-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+}
+
+.report-filter-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* ---------- Documento ---------- */
+.report-doc {
+    display: grid;
+    gap: 16px;
+    padding: 18px 20px;
+}
+
+.report-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.report-head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--green-dark);
+}
+
+.report-head p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.report-meta {
+    text-align: right;
+}
+
+.report-doc a:not(.button) {
+    color: var(--green);
+    font-weight: var(--fw-semibold);
+}
+
+/* ---------- Indicadores ---------- */
+.report-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.report-kpis > div {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+}
+
+.report-kpis span {
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.report-kpis strong {
+    color: var(--green-dark);
+    font-size: 1.6rem;
+    line-height: 1.1;
+}
+
+.report-kpis strong em {
+    font-size: 0.9rem;
+    font-style: normal;
+    color: var(--muted);
+}
+
+.report-kpis small {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.report-kpis > .is-alert {
+    border-color: #f3c8be;
+    background: #fdf3f1;
+}
+
+.is-alert {
+    color: #a0392c !important;
+    font-weight: var(--fw-semibold);
+}
+
+/* ---------- Gráficos ---------- */
+.report-charts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.chart-card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+
+.chart-card h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--green-dark);
+}
+
+.chart-big {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.chart-big strong {
+    color: var(--green);
+    font-size: 1.5rem;
+}
+
+.chart-empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.stack {
+    display: flex;
+    height: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e9eeeb;
+}
+
+.seg {
+    height: 100%;
+}
+
+.seg-green,
+.seg-completadas,
+.dot-green,
+.dot-completadas {
+    background: var(--green);
+}
+
+.seg-pendientes,
+.dot-pendientes {
+    background: #e0a526;
+}
+
+.seg-canceladas,
+.dot-canceladas,
+.dot-grey {
+    background: #c3ccd5;
+}
+
+.dot-planned {
+    background: repeating-linear-gradient(45deg, #8cc7a8 0 4px, #cfe9da 4px 8px);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.84rem;
+    color: var(--muted);
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend b {
+    color: var(--green-dark);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+}
+
+.bars,
+.mini-bars {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+}
+
+.bars li,
+.mini-bars li {
+    display: grid;
+    grid-template-columns: minmax(70px, 34%) 1fr auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.bars li > span,
+.mini-bars li > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar-track,
+.mini-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #e9eeeb;
+    overflow: hidden;
+}
+
+.bar-track > span,
+.mini-track > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--green);
+}
+
+.bars .is-none .bar-track > span {
+    background: #c3ccd5;
+}
+
+.bars b,
+.mini-bars b {
+    color: var(--green-dark);
+    white-space: nowrap;
+}
+
+.mini-bars {
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+}
+
+/* ---------- Línea de tiempo de cultivos ---------- */
+.timeline {
+    display: grid;
+    gap: 8px;
+    position: relative;
+}
+
+.timeline-axis {
+    position: relative;
+    height: 16px;
+    margin-left: 150px;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.timeline-axis span {
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+.timeline-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px;
+    align-items: center;
+}
+
+.timeline-label {
+    display: grid;
+    font-size: 0.85rem;
+    font-weight: var(--fw-semibold);
+}
+
+.timeline-label small {
+    color: var(--muted);
+    font-weight: var(--fw-regular);
+}
+
+.timeline-track {
+    position: relative;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--bg);
+}
+
+.timeline-bar {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    overflow: hidden;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 22px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.timeline-bar.is-planned {
+    background: repeating-linear-gradient(45deg, #8cc7a8 0 6px, #a9d6bd 6px 12px);
+    color: var(--green-dark);
+}
+
+/* ---------- Secciones y tablas ---------- */
+.report-section {
+    display: grid;
+    gap: 8px;
+}
+
+.report-section h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--green-dark);
+}
+
+.report-section-head p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.table-wrap:focus-visible {
+    outline: 3px solid var(--green-light);
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.report-table th {
+    padding: 9px 10px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: var(--fw-semibold);
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.report-table td {
+    padding: 9px 10px;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.report-table td small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.report-table .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-table.compact td,
+.report-table.compact th {
+    padding: 7px 8px;
+    font-size: 0.82rem;
+}
+
+.report-table .row-alert td {
+    background: #fdf3f1;
+}
+
+.pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--green-dark);
+    font-size: 0.76rem;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.pill-completada,
+.pill-harvested,
+.pill-closed,
+.pill-origen-documentado {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.pill-pendiente,
+.pill-planned,
+.pill-sown,
+.pill-origen-catalogo {
+    background: #fff4dc;
+    color: #85610c;
+}
+
+.pill-vencida,
+.pill-origen-ajustado,
+.pill-origen-simulacion {
+    background: #fbe4df;
+    color: #8f2f24;
+}
+
+.pill-origen-usuario {
+    background: #e8eef7;
+    color: #2f4a70;
+}
+
+.report-alerts {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 14px;
+    list-style: none;
+    border-radius: 12px;
+    background: #fff9ea;
+    color: #6b5410;
+    font-size: 0.86rem;
+}
+
+.report-alerts li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-alerts svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.report-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.report-empty {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.report-note,
+.report-foot p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.report-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width: 1100px) {
+    .report-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-charts {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .report-tabs {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 2px;
+    }
+
+    .report-tab {
+        flex: 0 0 74%;
+        scroll-snap-align: start;
+    }
+
+    .report-charts {
+        grid-template-columns: 1fr;
+    }
+
+    .report-doc {
+        padding: 14px;
+    }
+
+    .report-head {
+        flex-direction: column;
+    }
+
+    .report-meta {
+        text-align: left;
+    }
+
+    .report-filter-actions {
+        flex: 1 1 100%;
+        margin: 0;
+    }
+
+    .report-filter-actions .button {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .timeline-axis {
+        margin-left: 100px;
+    }
+
+    .timeline-row {
+        grid-template-columns: 90px 1fr;
+    }
+}
+
+/* ---------- Impresión ---------- */
+@media print {
+    .report-doc {
+        border: 0;
+        padding: 0;
+    }
+
+    .table-wrap {
+        overflow: visible;
+        border: 0;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 4px 5px;
+        font-size: 8.5pt;
+        white-space: normal;
+    }
+
+    .report-tabs,
+    .report-filters,
+    .page-hero {
+        display: none !important;
+    }
+
+    .report-table th,
+    .seg,
+    .bar-track > span,
+    .timeline-bar {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    @page {
+        size: A4 landscape;
+        margin: 14mm;
+    }
+}

@@ -1,0 +1,862 @@
+/* ==========================================================================
+   Módulo de acceso de AgroAsesor (login, registro, recuperar y restablecer contraseña)
+   Composición del diseño de referencia: tarjeta centrada en dos columnas, panel agrícola a la
+   izquierda (41 %) y formulario a la derecha (59 %) sobre un fondo exterior claro.
+   Colores, tipografía, radios y sombras salen de las variables globales de tema-figma.css,
+   que se carga antes que este archivo (los valores entre paréntesis son solo respaldo).
+   ========================================================================== */
+
+:root {
+    --acc-green: var(--green, #0b6b4b);
+    --acc-green-dark: var(--forest-2, #095a3f);
+    --acc-green-soft: var(--green-soft, #e6f7ef);
+    --acc-ink: var(--ink, #0f1b2d);
+    --acc-muted: var(--muted, #64748b);
+    --acc-line: var(--line, #e6eaee);
+    --acc-bg: var(--bg, #f6f8f7);
+    --acc-field: #f9fbfa;
+    --acc-placeholder: #94a3b8;
+    --acc-danger: #b42318;
+    --acc-ring: rgba(11, 107, 75, 0.14);
+    --acc-font: var(--font-sans);
+}
+
+.access-body {
+    --acc-pad: 40px;
+    margin: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: var(--acc-pad);
+    display: flex;
+    background: var(--acc-bg);
+    color: var(--acc-ink);
+    font-family: var(--acc-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+.access-body button,
+.access-body input,
+.access-body select,
+.access-body textarea {
+    font-family: inherit;
+}
+
+/* Tarjeta en dos columnas: panel agrícola (41 %) y formulario (59 %) */
+.access-shell {
+    width: 100%;
+    max-width: 1320px;
+    min-height: calc(100vh - 2 * var(--acc-pad));
+    margin: auto;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow:
+        0 1px 2px rgba(15, 27, 45, 0.04),
+        0 24px 60px -24px rgba(15, 27, 45, 0.18);
+}
+
+/* Tarjeta simple de una columna (política de privacidad) */
+.recovery-shell {
+    width: min(100%, 760px);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Panel izquierdo: fotografía agrícola con filtro oscuro ---------- */
+
+.access-visual {
+    position: relative;
+    box-sizing: border-box;
+    padding: 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+    background:
+        linear-gradient(180deg, rgba(20, 30, 20, 0.62) 0%, rgba(24, 34, 22, 0.58) 45%, rgba(14, 24, 16, 0.78) 100%),
+        url("../img/login-campo.png") center / cover no-repeat,
+        #1b2619;
+}
+
+.access-brand {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 16px;
+}
+
+.access-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--acc-green);
+    box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+    display: grid;
+    place-items: center;
+}
+
+.access-brand strong {
+    font-size: 26px;
+    line-height: 1.1;
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
+}
+
+.access-brand small {
+    grid-column: 1 / -1;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: var(--fw-regular);
+}
+
+.access-copy h2 {
+    max-width: 15em;
+    margin: 0 0 28px;
+    font-size: 30px;
+    line-height: 1.3;
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
+}
+
+.access-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* ---------- Panel derecho: formulario ---------- */
+
+.access-panel {
+    box-sizing: border-box;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+}
+
+.access-content {
+    width: 100%;
+    max-width: 440px;
+}
+
+.access-content--registro {
+    max-width: 480px;
+}
+
+.recovery-shell .access-panel {
+    padding: 48px 48px 40px;
+    align-items: stretch;
+}
+
+.access-status {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--acc-green-soft);
+    color: var(--acc-green);
+}
+
+.access-panel h1 {
+    margin: 0;
+    color: var(--acc-ink);
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.02em;
+}
+
+.lead {
+    margin: 12px 0 32px;
+    color: var(--acc-muted);
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.access-content--registro .lead {
+    margin-bottom: 24px;
+}
+
+.access-form {
+    display: block;
+}
+
+.field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.field > span:not(.pass-box) {
+    color: var(--acc-ink);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: var(--fw-semibold);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid var(--acc-line);
+    border-radius: 10px;
+    background: var(--acc-field);
+    color: var(--acc-ink);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.field input::placeholder {
+    color: var(--acc-placeholder);
+    opacity: 1;
+}
+
+.field input:focus,
+.field select:focus {
+    background: #fff;
+    border-color: var(--acc-green);
+    box-shadow: 0 0 0 4px var(--acc-ring);
+}
+
+.field-static {
+    margin: 0;
+    padding: 11px 14px;
+    border: 1px dashed var(--acc-line);
+    border-radius: 10px;
+    background: var(--acc-green-soft);
+    color: var(--acc-ink);
+    font-size: 14px;
+    font-weight: var(--fw-medium);
+    overflow-wrap: anywhere;
+}
+
+.field small,
+.field-help {
+    color: var(--acc-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: var(--fw-regular);
+}
+
+.field-help ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.field .errorlist,
+.access-form > .errorlist,
+.policy-consent .errorlist {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--acc-danger);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.access-form > .errorlist {
+    margin-bottom: 12px;
+}
+
+.row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.row-2 > .field {
+    align-content: start;
+}
+
+.field > .pass-help {
+    margin: 0;
+}
+
+.pass-help {
+    display: block;
+    margin: -6px 0 18px;
+    color: var(--acc-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.policy-consent {
+    margin: 0 0 20px;
+}
+
+.policy-consent label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--acc-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.policy-consent input {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--acc-green);
+}
+
+.policy-consent a {
+    color: var(--acc-green);
+    font-weight: var(--fw-semibold);
+}
+
+.policy-consent .errorlist {
+    margin-top: 6px;
+    margin-left: 26px;
+}
+
+/* Contraseña con ojo */
+.pass-box {
+    position: relative;
+    display: block;
+}
+
+.pass-box input {
+    padding-right: 48px;
+}
+
+.eye {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / 18px no-repeat;
+    cursor: pointer;
+}
+
+.eye:hover {
+    background-color: #eef3f0;
+}
+
+.eye.is-open {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");
+}
+
+.eye:focus-visible {
+    outline: 2px solid var(--acc-green);
+    outline-offset: 1px;
+}
+
+/* Enlaces y botones */
+.forgot {
+    display: block;
+    width: fit-content;
+    margin: -4px 0 32px auto;
+    color: var(--acc-green);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+}
+
+.forgot:hover {
+    text-decoration: underline;
+}
+
+.submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 10px;
+    background: var(--acc-green);
+    box-shadow: 0 8px 18px -8px rgba(11, 107, 75, 0.55);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.field + .submit {
+    margin-top: 32px;
+}
+
+.submit:hover {
+    background: var(--acc-green-dark);
+}
+
+.submit:focus-visible {
+    outline: 2px solid var(--acc-green);
+    outline-offset: 3px;
+}
+
+.switch {
+    margin: 20px 0 0;
+    text-align: center;
+    color: var(--acc-muted);
+    font-size: 13.5px;
+    line-height: 18px;
+}
+
+.switch a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--acc-green);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+}
+
+.switch a:hover {
+    text-decoration: underline;
+}
+
+.lead + .switch {
+    margin-top: 0;
+}
+
+/* «O continúa con» + Google */
+.access-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0 16px;
+    color: var(--acc-placeholder);
+    font-size: 12.5px;
+    line-height: 1;
+}
+
+.access-divider::before,
+.access-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--acc-line);
+}
+
+.access-social {
+    margin: 0;
+}
+
+.access-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    border: 1px solid var(--acc-line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--acc-ink);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.access-google:hover {
+    background: #f8faf9;
+    border-color: #d5dde2;
+}
+
+.access-google:focus-visible {
+    outline: 2px solid var(--acc-green);
+    outline-offset: 2px;
+}
+
+.access-nota {
+    margin: 10px 0 0;
+    color: var(--acc-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.access-nota code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #eef3f0;
+    color: var(--acc-ink);
+    font-size: 11.5px;
+}
+
+/* Mensajes */
+.error,
+.notice {
+    margin: 0 0 16px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    font-weight: var(--fw-semibold);
+}
+
+.error {
+    padding: 10px 12px;
+    border: 1px solid #f5c2bc;
+    border-radius: 10px;
+    background: #fef3f2;
+    color: var(--acc-danger);
+}
+
+.notice {
+    color: var(--acc-green);
+}
+
+.aviso {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid #cfe9dc;
+    border-radius: 10px;
+    background: var(--acc-green-soft);
+    color: #14532d;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+/* Recuperación de contraseña: ícono de alerta (enlace no disponible) y recuadro de ayuda.
+   Reutilizan los mismos colores del aviso verde y del error rojo de arriba. */
+.access-status--alerta {
+    background: #fef3f2;
+    color: var(--acc-danger);
+}
+
+.access-tip {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border: 1px solid #cfe9dc;
+    border-radius: 10px;
+    background: var(--acc-green-soft);
+    color: #14532d;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.access-tip strong {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: var(--fw-semibold);
+}
+
+.access-tip p {
+    margin: 0;
+}
+
+.lead + .access-tip {
+    margin-top: -12px;
+}
+
+/* Política de privacidad */
+.policy-content {
+    max-width: 75ch;
+    line-height: 1.65;
+    color: var(--acc-muted);
+}
+
+.policy-content h2 {
+    margin: 24px 0 8px;
+    color: var(--acc-ink);
+    font-size: 1.1rem;
+    font-weight: var(--fw-semibold);
+}
+
+.policy-content p,
+.policy-content ul {
+    margin: 8px 0;
+}
+
+.policy-content ul {
+    padding-left: 22px;
+}
+
+.policy-content a {
+    color: var(--acc-green);
+}
+
+/* ---------- Notebooks: algo menos de aire ---------- */
+
+@media (max-width: 1200px) {
+    .access-visual {
+        padding: 44px;
+    }
+
+    .access-copy h2 {
+        font-size: 26px;
+    }
+
+    .access-panel {
+        padding: 48px 44px;
+    }
+}
+
+/* ---------- Tablet: el panel agrícola pasa arriba como franja ---------- */
+
+@media (max-width: 960px) {
+    .access-body {
+        --acc-pad: 16px;
+        /* Altura real visible: con la barra del navegador móvil, 100vh deja un scroll sobrante. */
+        min-height: 100vh;
+        min-height: 100dvh;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    /* Safari en iPhone amplía toda la página al enfocar un campo con letra menor a 16 px
+       (y la deja ampliada y cortada a la derecha). Con 16 px no hay zoom automático
+       y el zoom manual del usuario sigue disponible. */
+    .field input,
+    .field select {
+        font-size: 16px;
+        scroll-margin-block: 88px;
+    }
+
+    .submit,
+    .access-google,
+    .eye,
+    .forgot,
+    .switch a {
+        touch-action: manipulation;
+    }
+
+    .access-shell {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
+
+    .recovery-shell {
+        min-height: 0;
+    }
+
+    .access-visual {
+        padding: 28px 32px;
+        gap: 20px;
+    }
+
+    .access-copy h2 {
+        max-width: none;
+        margin-bottom: 16px;
+        font-size: 21px;
+    }
+
+    .access-panel {
+        justify-content: flex-start;
+        padding: 40px 32px 48px;
+    }
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 560px) {
+    .access-body {
+        --acc-pad: 8px;
+    }
+
+    /* Tarjeta pegada arriba (sin centrarla en vertical): el formulario empieza antes
+       y no queda tapado por el teclado. */
+    .access-shell {
+        margin: 0 auto;
+        border-radius: 14px;
+    }
+
+    /* Franja agrícola compacta */
+    .access-visual {
+        padding: 16px 18px;
+        gap: 0;
+    }
+
+    .access-brand {
+        column-gap: 10px;
+        row-gap: 4px;
+    }
+
+    .access-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+
+    .access-logo svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .access-brand strong {
+        font-size: 20px;
+    }
+
+    .access-brand small {
+        font-size: 12.5px;
+    }
+
+    .access-copy {
+        display: none;
+    }
+
+    /* Panel del formulario */
+    .access-panel {
+        padding: 22px 18px 26px;
+    }
+
+    .recovery-shell .access-panel {
+        padding: 22px 18px 24px;
+    }
+
+    .access-status {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 14px;
+    }
+
+    .access-status svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .access-panel h1 {
+        font-size: 24px;
+        letter-spacing: -0.015em;
+    }
+
+    .lead {
+        margin: 8px 0 18px;
+        font-size: 13.5px;
+        line-height: 20px;
+    }
+
+    .access-content--registro .lead {
+        margin-bottom: 16px;
+    }
+
+    /* Campos: letra de 16 px (regla de 960 px), altura cómoda y menos aire entre ellos */
+    .field {
+        gap: 6px;
+        margin-bottom: 13px;
+    }
+
+    .field input,
+    .field select {
+        height: 46px;
+        padding: 0 13px;
+    }
+
+    .pass-box input {
+        padding-right: 46px;
+    }
+
+    .eye {
+        right: 7px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .row-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .pass-help {
+        margin: -4px 0 14px;
+    }
+
+    .policy-consent {
+        margin-bottom: 16px;
+    }
+
+    .policy-consent input {
+        width: 18px;
+        height: 18px;
+        margin-top: 1px;
+    }
+
+    /* Botones y enlaces */
+    .forgot {
+        margin: -6px 0 14px auto;
+        padding: 6px 0;
+    }
+
+    .submit,
+    .access-google {
+        height: 46px;
+    }
+
+    .field + .submit {
+        margin-top: 22px;
+    }
+
+    .switch {
+        margin-top: 12px;
+    }
+
+    .switch a {
+        padding: 6px 4px;
+        margin: -6px -4px;
+    }
+
+    .access-divider {
+        margin: 16px 0 12px;
+    }
+
+    .access-nota {
+        margin-top: 8px;
+    }
+
+    .error,
+    .notice,
+    .aviso {
+        margin-bottom: 14px;
+    }
+
+    .access-tip {
+        margin-bottom: 18px;
+        padding: 12px 14px;
+    }
+
+    .lead + .access-tip {
+        margin-top: -6px;
+    }
+}
+
+/* ---------- Móvil angosto (320–360 px) ---------- */
+
+@media (max-width: 360px) {
+    .access-visual {
+        padding: 14px 16px;
+    }
+
+    .access-panel,
+    .recovery-shell .access-panel {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .access-panel h1 {
+        font-size: 23px;
+    }
+}

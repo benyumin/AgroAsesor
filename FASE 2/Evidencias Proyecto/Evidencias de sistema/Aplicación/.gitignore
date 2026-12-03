@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+backups/
+staticfiles/
+
+*.bak
+*.tmp
+*.tgz
+
+# Credenciales y archivos de entorno
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Entornos virtuales Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]

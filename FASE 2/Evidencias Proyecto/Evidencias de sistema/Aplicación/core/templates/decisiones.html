@@ -1,0 +1,408 @@
+{% extends "body.html" %}
+{% load static agro_assets ayudas %}
+{% block title %}Centro de decisiones · AgroAsesor{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/decisiones.css' %}?v=20">
+    <link rel="stylesheet" href="{% static 'css/calculadora.css' %}?v=11">
+{% endblock %}
+{% block content %}
+    <section class="decision-center"
+             data-calculate-url="{% url 'calculate' %}"
+             data-pdf-url="{% url 'calculo_pdf' 0 %}"
+             data-sag-search-url="{% url 'productos_buscar' %}"
+             data-staff="{% if request.user.is_staff %}1{% endif %}"
+             data-tool="{{ initial_tool }}">
+        {% if not catalog.cultivos or not catalog.insumos %}
+            <div class="catalog-alert" role="status">
+                <span class="catalog-alert-ico" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
+                <div class="catalog-alert-copy">
+                    <strong>{% if not catalog.cultivos %}Aún no hay cultivos en el catálogo{% else %}Catálogo en construcción{% endif %}</strong>
+                    <p>{% if not catalog.cultivos %}El catálogo no tiene cultivos registrados.{% else %}El catálogo no tiene insumos registrados.{% endif %} AgroAsesor no inventa datos{% if request.user.is_staff %}: cárgalos desde administración{% else %}: pide al administrador que los cargue{% endif %}.{% if catalog.cultivos %} Mientras tanto, los cálculos manuales quedan marcados como simulación.{% endif %}</p>
+                </div>
+                <div class="catalog-alert-actions">
+                    {% if request.user.is_staff %}<a class="btn-secondary-agro btn-sm"
+   href="{% if not catalog.cultivos %}{% url 'admin:core_cultivo_changelist' %}{% else %}{% url 'admin:core_insumo_changelist' %}{% endif %}">Completar catálogo</a>{% endif %}
+                    <a class="btn-ghost-agro btn-sm" href="{% url 'productos' %}">Ver productos</a>
+                    {% if catalog.cultivos %}<a class="btn-ghost-agro btn-sm"
+   href="#calc-form"
+   data-calc-jump>Continuar como simulación</a>{% endif %}
+                </div>
+            </div>
+        {% endif %}
+    <div class="tool-tabs-shell">
+        <div class="tool-tabs-head">
+            <span class="tool-tabs-mark" aria-hidden="true"><i data-lucide="calculator"></i></span>
+            <div>
+                <p class="tool-tabs-kicker">Calculadora agrícola</p>
+                <p class="tool-tabs-lead">Elige qué necesitas calcular para tu potrero.</p>
+            </div>
+        </div>
+        <div class="tool-tabs" id="calc-modes" role="tablist" aria-label="Herramientas de la calculadora">
+            <button type="button"
+                    role="tab"
+                    data-tool="llevar"
+                    data-mode="semillas"
+                    aria-controls="tool-llevar"
+                    {% if initial_tool == 'llevar' and request.GET.tipo != 'insumos' %} class="is-active" aria-selected="true"{% else %} aria-selected="false"{% endif %}><span class="tool-ico tone-green"><i data-lucide="sprout" aria-hidden="true"></i></span><span class="tool-text"><strong>Semillas</strong><small>Cuánta semilla necesitas para sembrar</small></span></button>
+            <button type="button"
+                    role="tab"
+                    data-tool="llevar"
+                    data-mode="insumos"
+                    aria-controls="tool-llevar"
+                    {% if initial_tool == 'llevar' and request.GET.tipo == 'insumos' %} class="is-active" aria-selected="true"{% else %} aria-selected="false"{% endif %}><span class="tool-ico tone-amber"><i data-lucide="flask-conical" aria-hidden="true"></i></span><span class="tool-text"><strong>Insumos</strong><small>Fertilizante u otro producto a aplicar</small></span></button>
+            <button type="button"
+                    role="tab"
+                    data-tool="alcanza"
+                    aria-controls="tool-alcanza"
+                    {% if initial_tool == 'alcanza' %} class="is-active" aria-selected="true"{% else %} aria-selected="false"{% endif %}><span class="tool-ico tone-blue"><i data-lucide="warehouse" aria-hidden="true"></i></span><span class="tool-text"><strong>¿Me alcanza?</strong><small>Cobertura: compara lo que tienes con lo que necesitas</small></span></button>
+        </div>
+    </div>
+    <!-- CUÁNTO LLEVAR: herramienta guiada paso a paso (el motor de cálculo vive en calc-panel.js) -->
+    {% ayuda 'calculadora' %}
+    <section class="tool-panel{% if not farm_data.plots %} is-no-plots{% endif %}"
+             id="tool-llevar"
+             role="tabpanel"
+             {% if initial_tool != 'llevar' %} hidden{% endif %}>
+        <div class="calc-layout">
+            <div class="calc-main">
+                <form class="card calc-form" id="calc-form" novalidate>
+                    <div class="calc-form-head">
+                        <div class="calc-form-title">
+                            <h1 id="calc-title">Calcular semillas</h1>
+                            <p class="calc-hint" id="calc-hint">Elige el potrero, revisa la superficie y escribe la dosis por hectárea.</p>
+                        </div>
+                        <p class="calc-status"
+                           id="calc-status"
+                           data-state="pending"
+                           role="status"
+                           aria-live="polite"><span class="calc-status-dot" aria-hidden="true"></span><span class="calc-status-text">Completa los pasos para calcular</span></p>
+                    </div>
+                    <div id="calc-examples" class="calc-examples" hidden>
+                        <p class="muted">Ejemplos rápidos con tus potreros (se copian al formulario):</p>
+                        <div class="example-row" id="calc-example-row"></div>
+                    </div>
+                    <ol class="calc-steps">
+                        <li class="calc-group"><span class="calc-group-title">Paso 1 · Dónde vas a trabajar</span><span class="calc-group-sub">Predio, potrero y cultivo</span></li>
+                        <li class="calc-step" data-step="plot">
+                            <span class="calc-step-num" aria-hidden="true"></span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Selecciona un potrero</h3>
+                                    <p>El predio aparece junto a cada potrero.</p>
+                                </div>
+                                <div class="calc-picker"
+                                     id="calc-plot-picker"
+                                     data-plots-url="{% url 'predios' %}"
+                                     data-farm-create-url="{% url 'predio_create' %}"
+                                     hidden></div>
+                                <label class="field calc-native">
+                                    <span>¿En qué potrero?</span>
+                                    <select id="calc-plot"></select>
+                                    <small class="help" id="calc-plot-help"></small>
+                                </label>
+                            </div>
+                        </li>
+                        <li class="calc-step" data-step="crop">
+                            <span class="calc-step-num" aria-hidden="true"></span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Selecciona un cultivo</h3>
+                                    <p>Del catálogo activo de AgroAsesor.</p>
+                                </div>
+                                <div class="calc-picker"
+                                     id="calc-crop-picker"
+                                     data-admin-url="{% if request.user.is_staff %}{% url 'admin:core_cultivo_changelist' %}{% endif %}"
+                                     hidden></div>
+                                <label class="field calc-native">
+                                    <span>Cultivo</span>
+                                    <select id="calc-crop"></select>
+                                    <small class="help" id="calc-crop-help"></small>
+                                </label>
+                            </div>
+                        </li>
+                        <li class="calc-group"><span class="calc-group-title">Paso 2 · Superficie y dosis</span><span class="calc-group-sub">Cuánto vas a sembrar o aplicar</span></li>
+                        <li class="calc-step" data-step="area">
+                            <span class="calc-step-num" aria-hidden="true"></span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Revisa la superficie</h3>
+                                    <p>Puedes calcular solo una parte del potrero.</p>
+                                </div>
+                                <label class="field">
+                                    <span>Superficie a calcular (ha)</span>
+                                    <span class="unit-input"><input id="calc-area" type="number" min="0.0001" max="999999.999" step="any" required><em class="unit-tag" aria-hidden="true">ha</em></span>
+                                    <small class="help">1 hectárea = 10.000 m²</small>
+                                    <small class="calc-max">Máximo 999.999,999 ha</small>
+                                </label>
+                                <div class="calc-inline-tools" id="calc-area-tools"></div>
+                            </div>
+                        </li>
+                        <li class="calc-step" data-step="dose">
+                            <span class="calc-step-num" aria-hidden="true"></span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3 id="calc-dose-title">Revisa la dosis por hectárea</h3>
+                                    <p id="calc-dose-intro">Si el catálogo tiene una densidad documentada, se completa sola.</p>
+                                </div>
+                                <label class="field" id="calc-product-field" hidden>
+                                    <span id="calc-product-label">Semilla o variedad del catálogo</span>
+                                    <select id="calc-product"></select>
+                                    <small class="help" id="calc-product-help"></small>
+                                </label>
+                                <div id="calc-sag-search" hidden></div>
+                                <details class="calc-product-info" id="calc-product-info" hidden>
+                                    <summary>Ver ficha del producto</summary>
+                                    <div id="calc-notes"></div>
+                                </details>
+                                <label class="field" id="calc-target-field" hidden>
+                                    <span>Objetivo de control autorizado</span>
+                                    <select id="calc-target"></select>
+                                </label>
+                                <label class="field">
+                                    <span id="calc-dose-label">Dosis o densidad por hectárea</span>
+                                    <span class="unit-input"><input id="calc-dose" type="number" min="0.001" max="999999.999" step="any" required><em class="unit-tag" id="calc-dose-unit" aria-hidden="true"></em></span>
+                                    <small class="help" id="calc-dose-help">Kilos de semilla por cada hectárea.</small>
+                                    <small class="calc-max">Máximo 999.999,999 por hectárea</small>
+                                    <span class="calc-dose-origin" id="calc-dose-origin" aria-live="polite"></span>
+                                </label>
+                                <label class="field calc-unit-field">
+                                    <span>Unidad de la dosis</span>
+                                    <select id="calc-unit"></select>
+                                </label>
+                                <label class="field" id="calc-dose-source-field" hidden>
+                                    <span>¿De dónde sale esta dosis? <small class="optional-tag">(opcional)</small></span>
+                                    <input id="calc-dose-source"
+                                           maxlength="255"
+                                           autocomplete="off"
+                                           placeholder="Ej.: recomendación de mi asesor, ficha del proveedor">
+                                </label>
+                            </div>
+                        </li>
+                        <li class="calc-group"><span class="calc-group-title">Paso 3 · Calcular</span><span class="calc-group-sub">El resultado aparece al lado</span></li>
+                        <li class="calc-step" data-step="go">
+                            <span class="calc-step-num" aria-hidden="true"></span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Calcular</h3>
+                                    <p id="calc-submit-hint"
+                                       aria-live="polite">Completa los pasos anteriores para calcular.</p>
+                                </div>
+                                <p class="error" id="calc-error" role="alert"></p>
+                                <div class="calc-actions">
+                                    <button class="btn-primary-agro calc-submit"
+                                            type="submit"
+                                            id="calc-submit"><i data-lucide="calculator" aria-hidden="true"></i> Calcular ahora</button>
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </form>
+            </div>
+            <div class="calc-side">
+                <section class="card result-panel calc-result-card" aria-label="Resultado">
+                    <div id="calc-result" aria-live="polite"></div>
+                    <div class="calc-result-actions" id="calc-result-actions">
+                        <button class="btn-primary-agro btn-sm"
+                                type="button"
+                                id="calc-pdf"><i data-lucide="file-down" aria-hidden="true"></i> Descargar PDF</button>
+                    </div>
+                    <p class="calc-result-links">
+                        <a class="text-link" id="calc-go-reports" href="{% url 'reportes' %}?tipo=calculos">Ver en Reportes</a>
+                        <a class="text-link"
+                           href="{% url 'decisiones' %}?herramienta=alcanza"
+                           id="calc-go-cover">¿Me alcanza?</a>
+                        <a class="text-link" id="calc-plan" href="{% url 'actividad_create' %}" hidden>Planificar actividad</a>
+                    </p>
+                </section>
+            </div>
+        </div>
+    </section>
+    <!-- SI ALCANZA: misma estructura guiada que «Cuánto llevar» (la presentación vive en tool-flow.js) -->
+    <section class="tool-panel tool-flow{% if not farm_data.plots %} is-no-plots{% endif %}"
+             id="tool-alcanza"
+             role="tabpanel"
+             {% if initial_tool != 'alcanza' %} hidden{% endif %}>
+        <div class="calc-layout">
+            <div class="calc-main">
+                <form class="card calc-form" id="cover-form" novalidate data-flow="cover">
+                    <div class="calc-form-head">
+                        <div class="calc-form-title">
+                            <h1>¿Me alcanza lo que tengo?</h1>
+                            <p class="calc-hint">Es una simulación manual: no descuenta existencias ni registra inventario. AgroAsesor no lleva existencias físicas, por eso la cantidad que tienes la indicas tú.</p>
+                        </div>
+                        <p class="calc-status"
+                           data-flow-status
+                           data-state="pending"
+                           role="status"
+                           aria-live="polite"><span class="calc-status-dot" aria-hidden="true"></span><span class="calc-status-text">Completa los pasos para comprobar</span></p>
+                    </div>
+                    <ol class="calc-steps">
+                        <li class="calc-group"><span class="calc-group-title">Dónde vas a trabajar</span><span class="calc-group-sub">Potrero y cultivo</span></li>
+                        <li class="calc-step" data-step="plot">
+                            <span class="calc-step-num" aria-hidden="true">1</span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Selecciona un potrero</h3>
+                                    <p>Donde vas a sembrar o aplicar.</p>
+                                </div>
+                                <div class="calc-picker"
+                                     data-picker="plot"
+                                     data-plots-url="{% url 'predios' %}"
+                                     data-farm-create-url="{% url 'predio_create' %}"
+                                     hidden></div>
+                                <label class="field calc-native">
+                                    <span>Potrero</span><select name="plot" data-role="plot" required></select>
+                                    <small class="help" data-role="plot-help"></small>
+                                </label>
+                            </div>
+                        </li>
+                        <li class="calc-step" data-step="crop">
+                            <span class="calc-step-num" aria-hidden="true">2</span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Selecciona un cultivo</h3>
+                                    <p>Del catálogo activo de AgroAsesor.</p>
+                                </div>
+                                <div class="calc-picker"
+                                     data-picker="crop"
+                                     data-admin-url="{% if request.user.is_staff %}{% url 'admin:core_cultivo_changelist' %}{% endif %}"
+                                     hidden></div>
+                                <label class="field calc-native">
+                                    <span>Cultivo</span><select name="crop" data-role="crop" required></select>
+                                    <small class="help" data-role="crop-help"></small>
+                                </label>
+                            </div>
+                        </li>
+                        <li class="calc-group"><span class="calc-group-title">Qué tienes y cuánto necesitas</span><span class="calc-group-sub">Producto, cantidad disponible, dosis y superficie</span></li>
+                        <li class="calc-step" data-step="product">
+                            <span class="calc-step-num" aria-hidden="true">3</span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Elige el producto</h3>
+                                    <p>Del catálogo del cultivo, o un producto no registrado (simulación).</p>
+                                </div>
+                                <label class="field">
+                                    <span>Producto</span><select name="product" data-role="product"></select>
+                                    <small class="help" data-role="product-help"></small>
+                                </label>
+                                <div data-role="sag-search" hidden></div>
+                                <label class="field" data-role="target-field" hidden>
+                                    <span>Objetivo de control autorizado</span><select name="target" data-role="target"></select>
+                                </label>
+                            </div>
+                        </li>
+                        <li class="calc-step" data-step="stock">
+                            <span class="calc-step-num" aria-hidden="true">4</span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>¿Cuánto producto tienes?</h3>
+                                    <p>La cantidad que tienes a mano y su unidad.</p>
+                                </div>
+                                <div class="calc-row">
+                                    <label class="field">
+                                        <span>Cantidad disponible</span><span class="unit-input"><input name="stock"
+       type="number"
+       min="0"
+       max="999999.999"
+       step="any"
+       required><em class="unit-tag" data-unit-tag="stock" aria-hidden="true"></em></span>
+                                        <small class="calc-max">Máximo 999.999,999</small>
+                                    </label>
+                                    <label class="field">
+                                        <span>Unidad de lo que tienes</span><select name="stock_unit">
+                                            <option value="kg">kg</option>
+                                            <option value="g">g</option>
+                                            <option value="L">L</option>
+                                            <option value="mL">mL</option>
+                                            <option value="unidades">unidades</option>
+                                        </select>
+                                    </label>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="calc-step" data-step="dose">
+                            <span class="calc-step-num" aria-hidden="true">5</span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Revisa la dosis y la superficie</h3>
+                                    <p>Dosis o requerimiento por hectárea y superficie a cubrir.</p>
+                                </div>
+                                <div class="calc-row">
+                                    <label class="field">
+                                        <span>Dosis o requerimiento por ha</span><span class="unit-input"><input name="dose"
+       type="number"
+       min="0.001"
+       max="999999.999"
+       step="any"
+       required><em class="unit-tag" data-unit-tag="dose" aria-hidden="true"></em></span>
+                                        <small class="help" data-role="dose-help"></small>
+                                        <small class="calc-max">Máximo 999.999,999 por hectárea</small>
+                                    </label>
+                                    <label class="field">
+                                        <span>Unidad de la dosis</span><select name="unit">
+                                            <option value="kg/ha">kg/ha</option>
+                                            <option value="L/ha">L/ha</option>
+                                            <option value="g/ha">g/ha</option>
+                                            <option value="mL/ha">mL/ha</option>
+                                            <option value="unidades/ha">unidades/ha</option>
+                                        </select>
+                                    </label>
+                                    <label class="field">
+                                        <span>Superficie a cubrir (ha)</span><span class="unit-input"><input name="area"
+       type="number"
+       min="0.0001"
+       max="999999.999"
+       step="any"
+       required><em class="unit-tag" aria-hidden="true">ha</em></span>
+                                        <small class="calc-max">Máximo 999.999,999 ha</small>
+                                    </label>
+                                </div>
+                                <div class="calc-inline-tools" data-flow-area-tools></div>
+                            </div>
+                        </li>
+                        <li class="calc-step" data-step="go">
+                            <span class="calc-step-num" aria-hidden="true">6</span>
+                            <div class="calc-step-body">
+                                <div class="calc-step-head">
+                                    <h3>Comprueba</h3>
+                                    <p data-flow-hint
+                                       aria-live="polite">Completa los pasos anteriores para comprobar.</p>
+                                </div>
+                                <p class="error" role="alert" data-role="error"></p>
+                                <div class="calc-actions">
+                                    <button class="btn-primary-agro calc-submit" type="submit" data-flow-submit><i data-lucide="warehouse" aria-hidden="true"></i> Comprobar disponibilidad</button>
+                                </div>
+                            </div>
+                        </li>
+                    </ol>
+                </form>
+            </div>
+            <div class="calc-side">
+                <section class="card calc-summary"
+                         data-flow-summary
+                         aria-label="Resumen de tu selección"
+                         hidden>
+                    <h2>Tu selección</h2>
+                    <div data-flow-summary-body></div>
+                </section>
+                <section class="card result-panel calc-result-card"
+                         data-result-for="cover-form"
+                         aria-live="polite"
+                         aria-label="Resultado">
+                </section>
+            </div>
+        </div>
+    </section>
+    </section>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/agro-utils.js' %}?v=1" defer></script>
+    <script src="{% static 'js/terreno-mini.js' %}?v=4" defer></script>
+    <script src="{% static 'js/calc-limites.js' %}?v=2" defer></script>
+    <script src="{% static 'js/calc-resultado.js' %}?v=4" defer></script>
+    <script src="{% static 'js/catalogo-sag.js' %}?v=2" defer></script>
+    <script src="{% static 'js/calc-panel.js' %}?v=21" defer></script>
+    <script src="{% static 'js/calc-flow.js' %}?v=9" defer></script>
+    <script src="{% static 'js/tool-flow.js' %}?v=10" defer></script>
+    <script src="{% static 'js/decisiones.js' %}?v=17" defer></script>
+{% endblock %}
