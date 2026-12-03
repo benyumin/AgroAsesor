@@ -1,0 +1,864 @@
+/* Calculadora de semillas e insumos («Cuánto llevar»): tarjeta de resultado y ajustes del formulario.
+   Se carga después de decisiones.css. La estructura de la tarjeta la arma calc-resultado.js. */
+
+/* ---------- Formulario ---------- */
+#tool-llevar .optional-tag {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: 0.82em;
+    font-weight: var(--fw-medium);
+}
+
+/* Los pasos se agrupan en «Paso 1/2/3»: el círculo de cada campo marca solo pendiente, actual o listo. */
+#tool-llevar .calc-step-num:empty {
+    font-size: 0;
+}
+
+#tool-llevar .calc-unit-field {
+    max-width: 220px;
+}
+
+#tool-llevar .calc-product-info {
+    margin: -4px 0 12px;
+    font-size: 0.9rem;
+}
+
+#tool-llevar .calc-product-info > summary {
+    color: var(--green-dark);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+#tool-llevar .calc-product-info[open] > summary {
+    margin-bottom: 8px;
+}
+
+/* Sin avisos amarillos en esta calculadora: las ayudas van en texto gris y solo los errores se destacan (en rojo). */
+#tool-llevar .calc-step.is-enhanced .calc-native .help:not(:empty) {
+    padding: 0;
+    background: none;
+    color: var(--muted);
+}
+
+#tool-llevar .calc-dose-origin.is-adjusted {
+    color: var(--muted);
+}
+
+#tool-llevar .calc-mini-next,
+#tool-llevar .flow-stale {
+    background: #f1f5f9;
+    color: var(--ink);
+}
+
+/* ---------- Resumen visual del cálculo ---------- */
+#tool-llevar .calc-result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* Una sola etiqueta de estado, discreta. */
+#tool-llevar .calc-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+#tool-llevar .calc-tag.is-preview {
+    border: 1px dashed var(--line);
+    color: var(--muted);
+}
+
+#tool-llevar .calc-tag.is-error {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+#tool-llevar .calc-tag.is-ok {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+/* Dibujo del terreno: predio, potrero y superficie aplicada. */
+#tool-llevar .calc-terreno,
+#tool-alcanza .calc-terreno {
+    margin: 12px 0;
+    padding: 10px 10px 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f6faf7, #ffffff);
+}
+
+#tool-llevar .terreno-mini,
+#tool-alcanza .terreno-mini {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 190px;
+}
+
+#tool-llevar .terreno-mini .tm-farm,
+#tool-alcanza .terreno-mini .tm-farm {
+    fill: #ffffff;
+    stroke: #64748b;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+#tool-llevar .terreno-mini .tm-other,
+#tool-alcanza .terreno-mini .tm-other {
+    fill: #e2e8f0;
+    stroke: #94a3b8;
+    stroke-width: 1;
+}
+
+#tool-llevar .terreno-mini .tm-plot,
+#tool-alcanza .terreno-mini .tm-plot {
+    fill: rgba(52, 178, 123, 0.28);
+    stroke: var(--green);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+}
+
+.terreno-mini-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.terreno-mini-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.terreno-mini-legend .tm-note {
+    flex-basis: 100%;
+    font-style: italic;
+}
+
+.terreno-mini-legend .tm-key {
+    display: inline-block;
+    width: 16px;
+    height: 10px;
+    border-radius: 3px;
+    box-sizing: border-box;
+}
+
+.terreno-mini-legend .tm-key.is-farm {
+    border: 1.5px dashed #64748b;
+}
+
+.terreno-mini-legend .tm-key.is-plot {
+    border: 2px solid #0b6b4b;
+    background: rgba(52, 178, 123, 0.28);
+}
+
+.terreno-mini-legend .tm-key.is-applied {
+    background: repeating-linear-gradient(45deg, #0b6b4b 0 3px, rgba(11, 107, 75, 0.55) 3px 6px);
+}
+
+/* Valor fuera de límite: el resumen no muestra cantidad y marca en rojo lo que falla. */
+#tool-llevar .calc-exceso {
+    display: grid;
+    gap: 2px;
+    margin: 10px 0 0;
+    padding: 12px 14px;
+    border: 1px solid #fda29b;
+    border-radius: 14px;
+    background: #fef3f2;
+    color: #7a271a;
+    font-size: 0.86rem;
+}
+
+#tool-llevar .calc-exceso strong {
+    color: #b42318;
+    font-size: 1.05rem;
+}
+
+#tool-llevar .calc-terreno.is-error {
+    border-color: #fda29b;
+    background: linear-gradient(180deg, #fffafa, #ffffff);
+}
+
+#tool-llevar .terreno-mini .tm-plot.is-error {
+    fill: rgba(240, 68, 56, 0.16);
+    stroke: #d92d20;
+}
+
+#tool-llevar .terreno-mini .tm-exceso {
+    fill: none;
+    stroke: #d92d20;
+    stroke-width: 1.6;
+    stroke-dasharray: 4 3;
+}
+
+.terreno-mini-legend .tm-key.is-plot.is-error {
+    border-color: #d92d20;
+    background: rgba(240, 68, 56, 0.16);
+}
+
+.terreno-mini-legend .tm-key.is-exceso {
+    border: 1.5px dashed #d92d20;
+}
+
+#tool-llevar .calc-ctx-grid .is-error dt,
+#tool-llevar .calc-ctx-grid .is-error dd {
+    color: #b42318;
+}
+
+/* Datos de contexto en un bloque compacto. */
+#tool-llevar .calc-ctx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+}
+
+#tool-llevar .calc-ctx-grid > div {
+    min-width: 0;
+}
+
+#tool-llevar .calc-ctx-grid dt {
+    color: var(--muted);
+    font-size: 0.72rem;
+}
+
+#tool-llevar .calc-ctx-grid dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+/* Fórmula breve: superficie × dosis = resultado. */
+#tool-llevar .calc-formula-chip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+}
+
+#tool-llevar .calc-formula-chip span {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+#tool-llevar .calc-formula-chip b {
+    color: var(--muted);
+    font-weight: var(--fw-medium);
+}
+
+#tool-llevar .calc-formula-chip strong {
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+#tool-llevar .calc-details {
+    margin: 2px 0 6px;
+    font-size: 0.88rem;
+}
+
+#tool-llevar .calc-details > summary {
+    color: var(--green-dark);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+#tool-llevar .calc-details[open] > summary {
+    margin-bottom: 8px;
+}
+
+#tool-llevar .calc-details .calc-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+#tool-llevar .calc-details .calc-facts > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
+    gap: 8px;
+}
+
+#tool-llevar .calc-details .calc-facts dt {
+    color: var(--muted);
+}
+
+#tool-llevar .calc-details .calc-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Acciones ---------- */
+#tool-llevar .calc-result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#tool-llevar .calc-result-actions [hidden] {
+    display: none;
+}
+
+#tool-llevar .calc-result-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin: 10px 0 0;
+    font-size: 0.88rem;
+}
+
+#tool-llevar .calc-result-links [hidden] {
+    display: none;
+}
+
+#tool-llevar .calc-result-actions .btn-primary-agro {
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+#tool-llevar .calc-result-links [aria-disabled="true"] {
+    color: var(--muted);
+    pointer-events: none;
+    text-decoration: none;
+}
+
+@media (max-width: 520px) {
+    #tool-llevar .calc-details .calc-facts > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+}
+
+/* Página «Calculadoras»: tres tarjetas de entrada. Usa las variables, .card y los botones de body.css. */
+
+.calc-hub {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.calc-hub-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.calc-hub-card p {
+    color: var(--muted);
+    flex: 1 1 auto;
+}
+
+.calc-hub-card .btn-primary-agro {
+    margin-top: auto;
+}
+
+.calc-hub-ico {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+}
+
+.calc-hub-ico i[data-lucide],
+.calc-hub-ico svg {
+    width: 24px;
+    height: 24px;
+}
+
+.calc-hub-ico.tone-green {
+    background: var(--green-soft);
+    color: #2f6a3d;
+}
+
+.calc-hub-ico.tone-amber {
+    background: var(--amber-soft);
+    color: #8a6d10;
+}
+
+.calc-hub-ico.tone-blue {
+    background: var(--blue-soft);
+    color: var(--blue);
+}
+
+@media (max-width: 1080px) {
+    .calc-hub {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .calc-hub {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =====================================================================
+   Rediseño visual · Calculadoras (solo presentación; sin cambios de HTML/JS)
+   Menú de calculadoras y pantalla de cálculo (semillas, insumos y ¿me alcanza?).
+   Se añade al final para que prevalezca sobre las capas anteriores.
+   Para revertir, basta con eliminar este bloque.
+   ===================================================================== */
+
+/* ---- Pantalla principal de Calculadoras ---- */
+
+/* Encabezado tipo banner */
+.page-hero:has(+ .calc-hub) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 172px;
+    margin-bottom: 20px;
+    padding: 30px clamp(22px, 4vw, 46px);
+    align-items: center;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 90% 16%, rgba(255, 255, 255, .15) 0, rgba(255, 255, 255, .15) 84px, transparent 85px),
+        radial-gradient(circle at 99% 82%, rgba(255, 255, 255, .08) 0, rgba(255, 255, 255, .08) 150px, transparent 151px),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 24px),
+        linear-gradient(120deg, #0a5a3f 0%, #0b6b4b 52%, #12875c 100%);
+    box-shadow: 0 16px 34px rgba(11, 107, 75, .22);
+}
+.page-hero:has(+ .calc-hub) > div { position: relative; z-index: 1; }
+.page-hero:has(+ .calc-hub) > div::before {
+    content: "Herramientas del campo";
+    display: block;
+    margin-bottom: 8px;
+    color: #bdeed6;
+    font-size: .74rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.app-body .page-hero:has(+ .calc-hub) .page-title { margin-bottom: 8px; color: #fff; font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.4rem); }
+.app-body .page-hero:has(+ .calc-hub) .page-sub { max-width: 52ch; color: rgba(255, 255, 255, .9); font-size: 1.04rem; font-weight: var(--fw-regular); line-height: 1.5; }
+.page-hero:has(+ .calc-hub)::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 54%;
+    right: clamp(30px, 6vw, 84px);
+    width: 150px;
+    height: 150px;
+    transform: translateY(-50%) rotate(-8deg);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-opacity='.2' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='16' height='20' x='4' y='2' rx='2'/%3E%3Cpath d='M8 6h8M16 14v4'/%3E%3Cpath d='M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
+}
+
+/* Tarjetas de acceso */
+.calc-hub { gap: 22px; counter-reset: calc-hub; align-items: stretch; }
+.calc-hub-card {
+    --hub: #0b6b4b;
+    --hub-ink: #0b6b4b;
+    --hub-soft: #e6f7ef;
+    --hub-ring: #cfeadc;
+    --hub-glow: rgba(11, 107, 75, .2);
+    --hub-wm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b6b4b' stroke-opacity='.11' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 20h10'/%3E%3Cpath d='M10 20c5.5-2.5.8-6.4 3-10'/%3E%3Cpath d='M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z'/%3E%3Cpath d='M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z'/%3E%3C/svg%3E");
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    counter-increment: calc-hub;
+    min-height: clamp(310px, 44vh, 410px);
+    gap: 8px;
+    padding: 28px 28px 26px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background:
+        linear-gradient(var(--hub), var(--hub)) top / 100% 4px no-repeat,
+        radial-gradient(120% 78% at 100% 0%, var(--hub-soft) 0%, rgba(255, 255, 255, 0) 62%),
+        #fff;
+    box-shadow: 0 1px 2px rgba(15, 27, 45, .04), 0 10px 26px rgba(15, 27, 45, .06);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.calc-hub-card:has(.tone-amber) {
+    --hub: #c9a227;
+    --hub-ink: #8a6d10;
+    --hub-soft: #f8efd4;
+    --hub-ring: #efe0b0;
+    --hub-glow: rgba(201, 162, 39, .24);
+    --hub-wm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a227' stroke-opacity='.16' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v7.5'/%3E%3Cpath d='M14 2v7.5'/%3E%3Cpath d='M8.5 2h7'/%3E%3Cpath d='M14 9.5 19.7 19a1 1 0 0 1-.9 1.5H5.2a1 1 0 0 1-.9-1.5L10 9.5'/%3E%3Cpath d='M5.2 14h13.6'/%3E%3C/svg%3E");
+}
+.calc-hub-card:has(.tone-blue) {
+    --hub: #3d6e8c;
+    --hub-ink: #3d6e8c;
+    --hub-soft: #e4eef4;
+    --hub-ring: #cbdde8;
+    --hub-glow: rgba(61, 110, 140, .22);
+    --hub-wm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d6e8c' stroke-opacity='.14' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1z'/%3E%3Cpath d='m2 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1z'/%3E%3Cpath d='M7 21h10'/%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2'/%3E%3C/svg%3E");
+}
+.calc-hub-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -28px;
+    bottom: 72px;
+    width: 180px;
+    height: 180px;
+    background: var(--hub-wm) center / contain no-repeat;
+    transition: transform .35s ease;
+    pointer-events: none;
+}
+.calc-hub-card::after {
+    content: "0" counter(calc-hub);
+    position: absolute;
+    top: 30px;
+    right: 28px;
+    color: var(--hub-ink);
+    opacity: .5;
+    font-size: .82rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: .14em;
+}
+.calc-hub-card:hover,
+.calc-hub-card:focus-within {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--hub) 45%, var(--line));
+    box-shadow: 0 2px 4px rgba(15, 27, 45, .05), 0 20px 40px var(--hub-glow);
+}
+.calc-hub-card:hover::before { transform: translate(-6px, -6px) rotate(-4deg) scale(1.04); }
+
+.calc-hub-card .calc-hub-ico { width: 64px; height: 64px; margin-bottom: 10px; border-radius: 20px; }
+.calc-hub-card .calc-hub-ico.tone-green,
+.calc-hub-card .calc-hub-ico.tone-amber,
+.calc-hub-card .calc-hub-ico.tone-blue {
+    background: linear-gradient(145deg, #fff 0%, var(--hub-soft) 100%);
+    color: var(--hub-ink);
+    box-shadow: inset 0 0 0 1px var(--hub-ring), 0 8px 18px var(--hub-glow);
+}
+.calc-hub-card .calc-hub-ico i[data-lucide],
+.calc-hub-card .calc-hub-ico svg { width: 30px; height: 30px; }
+.calc-hub-card h2 { margin: 6px 0 0; color: var(--ink); font-size: 1.4rem; letter-spacing: -.01em; }
+.calc-hub-card p { max-width: 28ch; margin: 0 0 20px; font-size: .98rem; line-height: 1.55; }
+
+/* Llamado a la acción */
+.calc-hub-card .btn-primary-agro {
+    width: 100%;
+    min-height: 52px;
+    justify-content: space-between;
+    padding: 0 9px 0 20px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0b6b4b 0%, #0b8a5e 100%);
+    font-size: 1rem;
+    box-shadow: 0 8px 18px rgba(11, 107, 75, .28);
+    transition: box-shadow .2s ease, background .2s ease;
+}
+.calc-hub-card .btn-primary-agro:hover { background: linear-gradient(135deg, #095a3f 0%, #0b7a54 100%); box-shadow: 0 10px 22px rgba(11, 107, 75, .36); }
+.calc-hub-card .btn-primary-agro svg {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    transition: transform .2s ease, background .2s ease;
+}
+.calc-hub-card:hover .btn-primary-agro svg,
+.calc-hub-card .btn-primary-agro:focus-visible svg { transform: translateX(3px); background: rgba(255, 255, 255, .3); }
+
+@media (max-width: 1080px) {
+    .page-hero:has(+ .calc-hub) { align-items: stretch; }
+    .calc-hub-card { min-height: 0; }
+    .calc-hub-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 768px) {
+    .page-hero:has(+ .calc-hub) { min-height: 0; padding: 24px 22px; }
+    .page-hero:has(+ .calc-hub)::after { display: none; }
+    .calc-hub { gap: 16px; }
+    .calc-hub-card { padding: 24px 22px 22px; }
+    .calc-hub-card::before { width: 150px; height: 150px; bottom: 70px; }
+}
+
+/* ---- Pestañas de la calculadora ---- */
+.tool-tabs-shell { padding: 18px 20px 20px; border-radius: 18px; }
+.tool-tabs-head { margin-bottom: 14px; }
+.tool-tabs-kicker { font-size: 1.1rem; }
+.tool-tabs { gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 16px; background: #f5f8f6; }
+.tool-tabs button { min-height: 66px; border-color: transparent; border-radius: 12px; background: transparent; box-shadow: none; }
+.tool-tabs button:hover { border-color: transparent; background: rgba(255, 255, 255, .75); }
+.tool-tabs button.is-active { border-color: var(--line); background: #fff; box-shadow: 0 1px 3px rgba(15, 27, 45, .1); }
+.tool-tabs button.is-active::after { inset: auto 18px 0 18px; width: auto; height: 3px; border-radius: 3px 3px 0 0; background: var(--green); }
+.tool-tabs .tool-ico { border: 1px solid var(--line); background: #fff; color: var(--muted); }
+.tool-tabs button.is-active .tool-ico.tone-green,
+.tool-tabs button.is-active .tool-ico.tone-amber,
+.tool-tabs button.is-active .tool-ico.tone-blue { border-color: var(--green); }
+
+/* ---- Tarjeta del formulario ---- */
+.calc-form { border-radius: 18px; }
+.calc-form-head { padding: 20px 22px 18px; background: #fff; }
+.calc-form-head h1,
+.calc-form-head h2 { font-size: 1.35rem; letter-spacing: -.01em; }
+.calc-status { padding: 6px 12px; font-size: .84rem; }
+#calc-examples { margin: 16px 22px 4px; padding: 0; border: 0; background: transparent; }
+#calc-examples .muted { font-size: .84rem; }
+#calc-examples .example-chip { padding: 6px 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: .84rem; transition: border-color .15s ease, background .15s ease; }
+#calc-examples .example-chip:hover { border-color: var(--green-light); background: #f4faf7; }
+
+/* Grupos y pasos */
+.calc-group { background: #f7f9f8; }
+.calc-group-title { font-size: .72rem; letter-spacing: .14em; }
+.calc-step-num { border-color: #d5ddd8; background: #fff; color: var(--muted); }
+.calc-step.is-current .calc-step-num { border-color: var(--green); background: var(--green-soft); color: var(--green); box-shadow: none; }
+.calc-step.is-done .calc-step-num { border-color: var(--green); background: var(--green); }
+.calc-step-head h3 { color: var(--ink); }
+.calc-step-head p { font-size: .86rem; }
+
+/* Campos */
+.calc-form .field > span:not(.unit-input):not(.calc-dose-origin) { color: var(--ink); font-size: .88rem; }
+.calc-form .field input:not([type="checkbox"]):not([type="radio"]),
+.calc-form .field select { border-color: #d9e1dc; border-radius: 10px; transition: border-color .15s ease, box-shadow .15s ease; }
+.calc-form .field input:focus,
+.calc-form .field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(11, 107, 75, .14); outline: 0; }
+.calc-form .field .unit-tag { background: var(--green-soft); color: var(--green); }
+
+/* Potrero, cultivo y producto elegidos */
+.calc-chosen { border: 1px solid #b9dcc9; border-radius: 14px; background: #f8fbf9; }
+.calc-chosen-ico { border: 1px solid var(--line); }
+.calc-opt { border-radius: 14px; }
+.calc-opt:hover { border-color: #bfe3d0; background: #f8fbf9; }
+.calc-opt[aria-pressed="true"] { border-color: var(--green); background: #f8fbf9; box-shadow: inset 0 0 0 1px var(--green); }
+
+/* Paso final */
+.calc-step[data-step="go"] { background: #f7f9f8; }
+
+/* Botón de calcular */
+.calc-submit { border-radius: 12px; box-shadow: none; }
+.calc-submit:not(:disabled):hover { box-shadow: 0 6px 16px rgba(11, 107, 75, .22); }
+
+/* ---- Tarjeta de resultado ---- */
+#tool-llevar .calc-result-card,
+.tool-flow .calc-result-card { border-top: 1px solid var(--line); border-radius: 18px; background: #fff; }
+#tool-llevar .result-value,
+.tool-flow .result-value { margin: 12px 0 14px; padding: 14px 18px; border: 1px solid #cfeadc; border-radius: 14px; background: var(--green-soft); }
+#tool-llevar .result-value.is-empty,
+.tool-flow .result-value.is-empty { border-color: var(--line); background: #f5f7f6; }
+#tool-llevar .calc-terreno { background: #fff; border-radius: 14px; }
+#tool-llevar .calc-ctx-grid { background: #f7f9f8; border-radius: 12px; }
+
+/* Lista de lo que falta: sobria, sin fondos amarillos */
+.calc-checklist li { padding: 9px 12px; border-color: var(--line); border-radius: 10px; background: #fff; }
+.calc-checklist li.is-ok { background: #fbfdfc; }
+.calc-checklist li.is-todo { border-color: #ece3c2; background: #fff; }
+.calc-checklist li.is-todo small { color: var(--muted); }
+
+/* Resumen de la selección (¿Me alcanza?) */
+.calc-summary { border-radius: 18px; }
+.calc-mini { border-radius: 12px; background: #fff; }
+
+/* ---- Movimiento reducido ---- */
+@media (prefers-reduced-motion: reduce) {
+    .calc-hub-card,
+    .calc-hub-card::before,
+    .calc-hub-card .btn-primary-agro svg { transition: none; }
+    .calc-hub-card:hover,
+    .calc-hub-card:focus-within,
+    .calc-hub-card:hover::before,
+    .calc-hub-card:hover .btn-primary-agro svg { transform: none; }
+}
+
+/* Buscador de la lista SAG (catalogo-sag.js) dentro de las calculadoras. */
+.sag-search .sag-status:empty {
+    display: none;
+}
+
+.sag-results {
+    display: grid;
+    gap: 6px;
+    max-height: 280px;
+    margin: 6px 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.sag-result {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sag-result:hover,
+.sag-result:focus-visible {
+    border-color: var(--green);
+    background: var(--green-soft);
+}
+
+.sag-result small {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Calculadoras compactas (29-nov) ----------
+   Menos aire y menos textos repetidos en Semillas, Insumos y ¿Me alcanza?. Solo presentación: mismos campos, ids
+   y reglas. La lista del resultado muestra solo lo que falta (lo ya listo se ve con ✓ en cada paso). */
+.decision-center .tool-tabs-shell {
+    padding: 10px 12px 12px;
+}
+
+.decision-center .tool-tabs-head {
+    margin-bottom: 8px;
+}
+
+.decision-center .tool-tabs-kicker {
+    font-size: 1rem;
+}
+
+.decision-center .tool-tabs-lead {
+    display: none;
+}
+
+.decision-center .tool-tabs button {
+    min-height: 52px;
+}
+
+.decision-center .tool-panel .calc-layout {
+    gap: 12px;
+}
+
+.decision-center .calc-form-head {
+    padding: 12px 16px;
+}
+
+.decision-center .calc-form-head h1,
+.decision-center .calc-form-head h2 {
+    font-size: 1.2rem;
+}
+
+.decision-center .calc-hint {
+    margin-top: 2px;
+    font-size: .84rem;
+}
+
+.decision-center .calc-steps {
+    padding: 0 16px 4px;
+}
+
+.decision-center .calc-group {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.decision-center .calc-step {
+    padding: 10px 0;
+}
+
+.decision-center .calc-step:last-child {
+    padding-bottom: 12px;
+}
+
+@media (min-width: 641px) {
+    .decision-center .calc-step-body {
+        grid-template-columns: minmax(120px, 170px) minmax(0, 1fr);
+        column-gap: 16px;
+    }
+}
+
+.decision-center .calc-step-body > :not(.calc-step-head) ~ :not(.calc-step-head) {
+    margin-top: 8px;
+}
+
+.decision-center .calc-step-head h3 {
+    font-size: .95rem;
+}
+
+/* Explicaciones que repiten el título del paso: fuera. Se conservan las útiles (superficie parcial y dosis). */
+.decision-center .calc-step[data-step="plot"] .calc-step-head p,
+.decision-center .calc-step[data-step="crop"] .calc-step-head p,
+.decision-center .calc-step[data-step="product"] .calc-step-head p,
+.decision-center .calc-step[data-step="stock"] .calc-step-head p,
+.decision-center .calc-step[data-step="dose"] .calc-step-head p:not(#calc-dose-intro) {
+    display: none;
+}
+
+.decision-center .calc-form .help {
+    font-size: .8rem;
+}
+
+/* Máximo permitido de cada número: una línea discreta bajo el campo */
+.decision-center .calc-max {
+    display: block;
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+/* Resultado: menos relleno; la lista de pendientes muestra solo lo que falta */
+.decision-center #tool-llevar .result-value,
+.decision-center .tool-flow .result-value {
+    margin: 8px 0 10px;
+    padding: 10px 14px;
+}
+
+.decision-center .calc-checklist {
+    margin-top: 8px;
+}
+
+.decision-center .calc-checklist li.is-ok {
+    display: none;
+}
+
+/* ¿Me alcanza?: el resultado va primero también en celular; «Tu selección» (ficha del producto y siguiente paso) queda debajo y más chica */
+.decision-center #tool-alcanza .calc-result-card {
+    order: -1;
+}
+
+.decision-center #tool-alcanza .calc-summary {
+    padding: 12px 14px;
+}
+
+.decision-center #tool-alcanza .calc-summary h2 {
+    margin: 0 0 6px;
+    font-size: .95rem;
+}
+
+/* ¿Me alcanza?: el dibujo del potrero usa los mismos estilos de Semillas e Insumos (#tool-alcanza, arriba). */
+.decision-center #tool-alcanza .calc-terreno {
+    margin: 0 0 10px;
+}
+
+@media (max-width: 640px) {
+    .decision-center .tool-tabs button small {
+        display: none;
+    }
+
+    .decision-center .tool-tabs button {
+        min-height: 44px;
+    }
+
+    .decision-center .calc-form-head {
+        padding: 12px 14px;
+    }
+
+    .decision-center .calc-steps {
+        padding: 0 12px 4px;
+    }
+}

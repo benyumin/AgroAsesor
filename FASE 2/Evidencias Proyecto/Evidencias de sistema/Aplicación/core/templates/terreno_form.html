@@ -1,0 +1,273 @@
+{% extends "body.html" %}
+{% load static agro_assets %}
+{% block title %}{{ heading }} · AgroAsesor{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/predios-01-base.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/predios-02-panel.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/predios-03-ficha-mis-predios.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/predios-04-registro-potrero.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/predios-05-potrero-dos-columnas.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/predios-06-compacto-registro.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/mapa-google.css' %}?v=2">
+{% endblock %}
+{% block content %}
+    <nav class="crumbs" aria-label="Dónde estás"><a href="{% url 'predios' %}">Mis predios</a>{% if predio %}<span aria-hidden="true">›</span><a href="{% url 'predio_detail' predio.pk %}">{{ predio.nombre }}</a>{% endif %}{% if is_potrero %}<span aria-hidden="true">›</span><span class="is-current" aria-current="page">{{ heading }}</span>{% elif not predio %}<span aria-hidden="true">›</span><span class="is-current" aria-current="page">{{ heading }}</span>{% endif %}</nav>
+    {% if is_potrero and predio and not form.instance.pk %}
+        <a class="back-to-predio"
+           id="back-to-predio"
+           href="{% url 'predio_detail' predio.pk %}"{% if form.is_bound %} data-unsaved-start{% endif %}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+            <span>Volver al predio</span>
+        </a>
+    {% endif %}
+    <div class="terrain-page-heading is-simple{% if is_potrero %} is-potrero-heading{% elif is_predio %} is-predio-heading{% endif %}">
+        <div>
+            <h1 class="page-title">{{ heading }}</h1>
+            {% if is_predio %}<p class="page-sub">{% if form.instance.pk %}Corrige el contorno o los datos de tu predio.{% else %}Dibuja el contorno de tu campo en el mapa.{% endif %}</p>{% endif %}
+            {% if is_predio and not form.instance.pk %}<p id="step-indicator"
+   class="step-indicator"
+   role="status">Paso 1 de 3 · Dibuja tu campo</p>{% endif %}
+        </div>
+    </div>
+    {% if potrero_sin_espacio %}
+        <section class="card no-space-card" role="status">
+            <h2>Este predio ya no tiene superficie libre</h2>
+            <p>Los potreros que ya creaste ocupan todo el predio ({{ predio.superficie_ha|floatformat:2 }} ha). Para agregar otro, reduce o edita uno existente, o corrige la superficie del predio.</p>
+            <div class="no-space-actions"><a class="btn-primary-agro" href="{% url 'predio_detail' predio.pk %}">Ver potreros del predio</a><a class="btn-secondary-agro" href="{% url 'predio_edit' predio.pk %}">Editar el predio</a></div>
+        </section>
+    {% elif is_potrero %}
+        {% comment %}Registrar / editar potrero: a la izquierda los datos y la superficie; a la derecha el mapa, protagonista.
+           El formulario envuelve todo: nombre, cultivo, el contorno dibujado y la superficie se envían juntos.{% endcomment %}
+        <form method="post"
+              id="terrain-form"
+              class="terrain-layout is-simple-layout is-potrero-layout potrero-form">
+            {% csrf_token %}
+            {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+            <section class="card terrain-form-card potrero-plant-card"
+                     aria-labelledby="potrero-data-title">
+                <h2 id="potrero-data-title" class="sr-only">Datos del potrero</h2>
+                {% if predio %}<p class="potrero-parent"><i data-lucide="map-pin" aria-hidden="true"></i> Predio <strong>{{ predio.nombre }}</strong></p>{% endif %}
+                {{ form.non_field_errors }}
+                <div class="potrero-fields">
+                    <label class="field" for="{{ form.nombre.id_for_label }}"><span>Nombre del potrero <b class="req" aria-hidden="true">*</b></span>{{ form.nombre }}{{ form.nombre.errors }}</label>
+                    <label class="field" for="{{ form.cultivo.id_for_label }}"><span>Cultivo <small class="optional-tag">(opcional)</small></span>{{ form.cultivo }}{{ form.cultivo.errors }}</label>
+                    <details class="potrero-crop-other"{% if form.cultivo_otro.value or form.cultivo_otro.errors %} open{% endif %}>
+                        <summary>¿No está en la lista? Escríbelo</summary>
+                        <label class="field" for="{{ form.cultivo_otro.id_for_label }}"><span>{{ form.cultivo_otro.label }}</span>{{ form.cultivo_otro }}{{ form.cultivo_otro.errors }}</label>
+                    </details>
+                    {% if not form.fields.cultivo.queryset.exists %}<div class="alert" role="status"><strong>Aún no hay cultivos para elegir.</strong><p>Puedes guardar el potrero sin cultivo y asignarlo después. {% if request.user.is_staff %}Para cargar la lista base, ve a <a href="{% url 'admin_panel' %}">Administración</a> y usa «Cargar cultivos base».{% else %}Pide al administrador que cargue los cultivos del catálogo.{% endif %}</p></div>{% endif %}
+                </div>
+            </section>
+            <section class="card map-card potrero-where-card"
+                     aria-labelledby="potrero-map-title">
+                <h2 id="potrero-map-title" class="sr-only">Dibuja el potrero en el mapa</h2>
+                <div class="map-actions map-toolbar is-potrero"
+                     role="toolbar"
+                     aria-label="Herramientas del mapa">
+                    <div class="tool-group tool-group-main">
+                        <button type="button"
+                                id="draw-perimeter"
+                                class="map-action-primary"><span aria-hidden="true">⬡</span> Dibujar potrero</button>
+                        <button type="button" id="undo-point" disabled>Deshacer</button>
+                        <button type="button"
+                                id="finish-perimeter"
+                                class="map-action-primary"
+                                disabled>Terminar</button>
+                        <button type="button" id="finish-line" disabled hidden>Terminar medición</button>
+                        <button type="button" id="cancel-drawing" hidden>Cancelar</button>
+                        <button type="button" id="toggle-edit" hidden>Mover esquinas</button>
+                        <button type="button" id="clear-perimeter">Borrar</button>
+                    </div>
+                    <details class="more-tools">
+                        <summary>Más herramientas</summary>
+                        <div class="tool-group tool-group-aux">
+                            <button type="button"
+                                    id="measure-line"
+                                    class="secondary-action"><span aria-hidden="true">↗</span> Medir una línea</button>
+                            <button type="button" id="clear-measurement" hidden>Borrar línea</button>
+                            <button type="button" id="locate-me">Mi ubicación</button>
+                            <button type="button" id="center-map">Ver el predio</button>
+                        </div>
+                    </details>
+                </div>
+                <p id="map-status"
+                   class="map-hint"
+                   role="status">Toca «Dibujar potrero» y marca sus esquinas dentro del límite del predio.</p>
+                <div id="farm-map"
+                     class="farm-map"
+                     {% if form.errors %} data-focus-parent-only="false"{% endif %}
+                     aria-label="Mapa interactivo de predios y potreros"></div>
+                <ul class="map-legend" aria-label="Qué muestra el mapa">
+                    <li><span class="legend-swatch is-farm" aria-hidden="true"></span>Límite del predio</li>
+                    <li><span class="legend-swatch is-new" aria-hidden="true"></span>Este potrero</li>
+                    <li><span class="legend-swatch is-other" aria-hidden="true"></span>Otros potreros</li>
+                </ul>
+            </section>
+            <div class="potrero-footer">
+                <div class="potrero-area">
+                    <label class="potrero-area-label" for="{{ form.superficie_ha.id_for_label }}">Superficie (ha)</label>
+                    <span class="area-input">{{ form.superficie_ha }}<em aria-hidden="true">ha</em></span>
+                    {% if form.superficie_ha.field.widget.attrs.max %}<p class="potrero-area-available">Disponible en el predio: <strong>{{ potrero_superficie_disponible|floatformat:2 }} ha</strong> <button type="button" class="link-btn" data-fill-available>Usar lo que queda</button></p>{% endif %}
+                    {{ form.superficie_ha.errors }}
+                </div>
+                <div class="measurement-readout" aria-live="polite">
+                    <p id="live-perimeter" class="map-measure"></p>
+                    <p id="live-area" class="map-measure"></p>
+                </div>
+                {# Ubicación: el mapa la completa sola al dibujar el potrero; no se pide a mano. #}
+                {{ form.latitud.as_hidden }}{{ form.longitud.as_hidden }}{{ form.latitud.errors }}{{ form.longitud.errors }}
+                <div class="form-submit-row is-stacked"><button class="btn-primary-agro terrain-submit" type="submit"><i data-lucide="save"></i> Guardar potrero</button></div>
+            </div>
+        </form>
+    {% else %}
+        <div class="terrain-layout{% if is_predio %} is-predio-layout is-simple-layout{% endif %}">
+            {% if is_predio %}
+                <section class="card map-card">
+                <div class="map-card-heading is-simple"><h2>¿Dónde está tu predio?</h2></div>
+                <p id="map-status"
+                   class="map-hint"
+                   role="status">Toca «Dibujar mi campo» y marca las esquinas de tu predio.</p>
+                <div class="map-actions map-toolbar is-predio"
+                     role="toolbar"
+                     aria-label="Herramientas del mapa">
+                    <div class="tool-group tool-group-main">
+                        <button type="button"
+                                id="draw-perimeter"
+                                class="map-action-primary"><span aria-hidden="true">⬡</span> Dibujar mi campo</button>
+                        <button type="button" id="undo-point" disabled>Deshacer</button>
+                        <button type="button"
+                                id="finish-perimeter"
+                                class="map-action-primary"
+                                disabled>Terminar</button>
+                        <button type="button" id="finish-line" disabled hidden>Terminar medición</button>
+                        <button type="button" id="cancel-drawing" hidden>Cancelar</button>
+                        <button type="button" id="accept-perimeter" class="map-action-primary" hidden>Listo</button>
+                        <button type="button" id="edit-perimeter" hidden>Corregir contorno</button>
+                        <button type="button" id="cancel-perimeter" hidden>Cancelar cambios</button>
+                    </div>
+                    <details class="more-tools">
+                        <summary>Más herramientas</summary>
+                        <div class="tool-group tool-group-aux">
+                            <button type="button"
+                                    id="measure-line"
+                                    class="secondary-action"><span aria-hidden="true">↗</span> Medir una línea</button>
+                            <button type="button" id="clear-measurement" hidden>Borrar línea</button>
+                            <button type="button" id="locate-me">Mi ubicación</button>
+                            <button type="button" id="center-map">Centrar mapa</button>
+                        </div>
+                    </details>
+                </div>
+            <div id="farm-map"
+                 class="farm-map"
+                 aria-label="Mapa interactivo de predios y potreros"></div>
+            <div class="measurement-readout" aria-live="polite">
+                <p id="live-perimeter" class="map-measure"></p>
+                <p id="live-area" class="map-measure"></p>
+            </div>
+        </section>
+    {% endif %}
+    <section class="card terrain-form-card">
+        {% if is_predio %}<div class="form-card-heading is-simple"><h2>{% if form.instance.pk %}Datos de tu predio{% else %}Ponle nombre a tu predio{% endif %}</h2></div>{% endif %}
+        {% if is_predio %}<div id="registration-prompt"
+     class="registration-prompt"
+     {% if registration_open or form.instance.pk %}hidden{% endif %}><strong id="registration-prompt-title">Primero dibuja tu campo</strong><p id="registration-prompt-text">Marca las esquinas de tu predio en el mapa.</p></div>{% endif %}
+        {% if is_predio %}
+            <section id="perimeter-confirmation"
+                     class="perimeter-confirmation"
+                     aria-live="polite"
+                     hidden>
+                <p class="confirm-lead">Superficie del predio</p>
+                <p class="confirm-big" id="confirm-area"></p>
+                <p class="confirm-caption">Superficie calculada según el contorno marcado.</p>
+                <div class="confirmation-actions">
+                    <button type="button" id="confirm-and-continue" class="btn-primary-agro"><i data-lucide="check"></i> Confirmar y continuar</button><button type="button" id="return-to-edit" class="btn-secondary-agro"><i data-lucide="pencil"></i> Volver a editar</button>
+                </div>
+                <div class="confirm-details">
+                    <h3 class="confirm-details-title">Detalles técnicos</h3>
+                    <dl>
+                        <div>
+                            <dt>Superficie en m²</dt>
+                            <dd id="confirm-m2">
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Perímetro del predio</dt>
+                            <dd id="confirm-perimeter">
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Puntos del contorno</dt>
+                            <dd id="confirm-vertices">
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+                <p class="confirm-note" role="note">
+                    <i data-lucide="info" aria-hidden="true"></i>
+                    <span>Si la medida no corresponde a tu terreno, vuelve a editar el contorno antes de continuar.</span>
+                </p>
+            </section>
+        {% endif %}
+        <form method="post" id="terrain-form" {% if is_predio and not registration_open and not form.instance.pk %}hidden{% endif %}{% if is_predio %} data-mode="{% if form.instance.pk %}edit{% else %}create{% endif %}" autocomplete="off"{% endif %}>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% if is_predio %}{% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+            {% with zone_count=form.fields.zona.queryset.count %}
+                <div class="predio-fields">
+                    <label class="field" for="{{ form.nombre.id_for_label }}"><span>Nombre del predio <b class="req" aria-hidden="true">*</b></span>{{ form.nombre }}{{ form.nombre.errors }}</label>
+                    <label class="field" for="{{ form.ubicacion.id_for_label }}"><span>Referencia de ubicación{% if form.ubicacion.field.required %} <b class="req" aria-hidden="true">*</b>{% endif %}</span>{{ form.ubicacion }}{{ form.ubicacion.errors }}</label>
+                    {% if form.zona.errors or zone_count > 1 or zone_count == 1 and not form.zona.value %}<label class="field" for="{{ form.zona.id_for_label }}"><span>Zona{% if form.zona.field.required %} <b class="req" aria-hidden="true">*</b>{% endif %}</span>{{ form.zona }}{{ form.zona.errors }}{% if form.zona.help_text %}<small>{{ form.zona.help_text }}</small>{% endif %}</label>{% else %}<div class="zone-fixed" hidden>{{ form.zona }}</div>{% endif %}
+                    {% if form.instance.pk %}
+                        <details class="more-details"
+                                 {% if form.notas.value or form.notas.errors %} open{% endif %}><summary>Agregar más detalles</summary>
+                            <label class="field"
+                                   for="{{ form.notas.id_for_label }}"><span>Notas del predio (opcional)</span>{{ form.notas }}{{ form.notas.errors }}</label>
+                        </details>
+                    {% endif %}
+                </div>
+            {% endwith %}
+{% else %}{% for field in form %}{% if field.is_hidden %}{{ field }}{{ field.errors }}{% else %}<label class="field" for="{{ field.id_for_label }}"><span>{{ field.label }}</span>{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>{% endif %}{% endfor %}{% endif %}
+{% if is_predio %}
+    <section id="map-form-summary"
+             class="map-form-summary"
+             aria-live="polite"
+             hidden>
+        <p class="summary-line">✓ Tu predio mide <strong id="map-summary-area"></strong></p>
+        <details class="tech-details">
+            <summary>Ver detalles técnicos</summary>
+            <dl>
+                <div>
+                    <dt>Superficie en m²</dt>
+                    <dd id="map-summary-m2">
+                    </dd>
+                </div>
+                <div>
+                    <dt>Largo del borde</dt>
+                    <dd id="map-summary-perimeter">
+                    </dd>
+                </div>
+                <div>
+                    <dt>Esquinas marcadas</dt>
+                    <dd id="map-summary-vertices">
+                    </dd>
+                </div>
+                <div>
+                    <dt>Latitud</dt>
+                    <dd id="map-summary-lat">
+                    </dd>
+                </div>
+                <div>
+                    <dt>Longitud</dt>
+                    <dd id="map-summary-lng">
+                    </dd>
+                </div>
+            </dl>
+            <p id="map-summary-location" class="summary-location"></p>
+        </details>
+    </section>
+{% endif %}
+{% if is_predio %}<div class="form-submit-row is-stacked"><button class="btn-primary-agro terrain-submit" type="submit"><i data-lucide="save"></i> Guardar predio</button><p class="save-note"><i data-lucide="lock"></i> Tus datos se guardan de forma privada en tu cuenta.</p></div>{% else %}<div class="form-submit-row is-stacked"><button class="btn-primary-agro terrain-submit" type="submit"><i data-lucide="save"></i> Guardar predio</button></div>{% endif %}</form></section>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}{% if potrero_sin_espacio %}{% elif is_potrero or is_predio %}{{ maps_config|json_script:'maps-config' }}<script src="{% vendor 'leaflet/leaflet.js' 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' %}"></script><script src="{% vendor 'leaflet/leaflet-geoman.min.js' 'https://unpkg.com/@geoman-io/leaflet-geoman-free@2.18.0/dist/leaflet-geoman.min.js' %}"></script><script src="{% static 'js/agro-basemap.js' %}?v=4"></script><script src="{% static 'js/predios-map.js' %}?v=36"></script>{% if is_potrero and not form.instance.pk %}<script src="{% static 'js/potrero-volver.js' %}?v=1"></script>{% endif %}{% endif %}{% endblock %}

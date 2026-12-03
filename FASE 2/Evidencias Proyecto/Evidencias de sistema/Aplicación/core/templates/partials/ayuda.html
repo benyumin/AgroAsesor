@@ -1,0 +1,18 @@
+{% comment %}Consejo de la sección. Llega plegado (una línea con ícono); ayudas.js lo abre la primera vez y «Entendido» lo
+vuelve a plegar. El navegador recuerda cuáles ya se plegaron: no se guarda nada en la base de datos.{% endcomment %}
+{% if ayuda %}
+    <details class="ayuda no-print" data-ayuda="{{ clave }}">
+        <summary>
+            <span class="ayuda-ico" aria-hidden="true"><i data-lucide="lightbulb"></i></span>
+            <span class="ayuda-resumen">{{ ayuda.resumen }}</span>
+            <span class="ayuda-chevron" aria-hidden="true"><i data-lucide="chevron-down"></i></span>
+        </summary>
+        <div class="ayuda-body">
+            <p class="ayuda-titulo">{{ ayuda.titulo }}</p>
+            <ol class="ayuda-pasos">{% for paso in ayuda.pasos %}<li>{{ paso }}</li>{% endfor %}</ol>
+            <div class="ayuda-form">
+                <button class="btn-ghost-agro btn-sm ayuda-cerrar" type="button">Entendido</button>
+            </div>
+        </div>
+    </details>
+{% endif %}

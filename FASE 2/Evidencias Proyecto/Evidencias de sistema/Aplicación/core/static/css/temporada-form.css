@@ -1,0 +1,340 @@
+/* «Completar planificación» (temporada_form.html): mismo esquema que el formulario de labores (tarjetas numeradas y
+   columna lateral con el resumen del potrero y de la planificación). Solo presentación; las validaciones y el guardado
+   siguen en la vista y el formulario de Django. Las reglas de la rejilla, la columna lateral y la barra de botones
+   (.activity-layout, .form-section-head, .step-badge, .form-grid, .form-actions, .facts) vienen de activities.css. */
+.season-hero {
+    gap: 12px;
+}
+
+.season-hero > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.season-hero .page-title {
+    margin-bottom: 2px;
+}
+
+.season-where {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 6px;
+    color: var(--green-dark);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.season-where svg,
+.season-where i {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: var(--green);
+}
+
+.season-hero .page-sub {
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.season-hero .season-note {
+    margin-top: 6px;
+}
+
+.season-hero > .toolbar {
+    flex: none;
+}
+
+.season-hero > .toolbar .button {
+    white-space: nowrap;
+}
+
+.season-form input:focus-visible,
+.season-form select:focus-visible,
+.season-form textarea:focus-visible {
+    outline: 3px solid rgba(61, 122, 74, 0.3);
+    border-color: var(--green);
+}
+
+/* Un campo que el estado elegido vuelve obligatorio muestra el asterisco (lo pone temporada-form.js). */
+.season-form .field.is-required > label::after {
+    content: " *";
+    color: var(--red);
+}
+
+.season-form .field.has-error > label::after {
+    color: var(--red);
+}
+
+/* Variedad: las variedades conocidas del cultivo como botones (se rellenan desde temporada-form.js). */
+.season-varieties {
+    display: grid;
+    gap: 6px;
+    margin: -4px 0 12px;
+}
+
+.season-varieties[hidden] {
+    display: none;
+}
+
+.season-varieties-title {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.season-varieties-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.season-variety-chip {
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+.season-variety-chip:hover,
+.season-variety-chip:focus-visible {
+    border-color: var(--green);
+    background: var(--green-soft);
+}
+
+.season-variety-chip[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.season-varieties-list small {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+/* Ciclo previsto: se calcula con las dos fechas y avisa si la cosecha queda antes de la siembra. */
+.season-cycle {
+    margin: -2px 0 14px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    color: var(--green-dark);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.season-cycle[hidden] {
+    display: none;
+}
+
+.season-cycle.is-error {
+    background: #fdecea;
+    color: #8c2f26;
+}
+
+/* Textos de ayuda que acompañan a «Temporada agrícola» y a «Estado»: van en la segunda columna, a la altura del campo. */
+.season-aside-note {
+    align-self: end;
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.season-aside-note[hidden] {
+    display: none;
+}
+
+.season-aside-note strong {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.season-aside-note .season-nudge {
+    display: block;
+    margin-top: 4px;
+    color: #7a5d12;
+}
+
+.season-link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--green);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Columna lateral: cada tarjeta mide lo que necesita (si no, al ir de a dos se estiran hasta igualar la más alta). */
+.season-aside {
+    align-items: start;
+}
+
+.season-aside .facts {
+    margin: 0;
+}
+
+.season-steps {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 14px;
+    padding: 0;
+    list-style: none;
+}
+
+.season-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.season-step-mark {
+    display: grid;
+    flex: 0 0 22px;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: transparent;
+    font-size: 0.7rem;
+    line-height: 1;
+}
+
+.season-steps li.is-done .season-step-mark {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.season-steps li > div {
+    display: grid;
+    min-width: 0;
+}
+
+.season-steps strong {
+    font-size: 0.92rem;
+}
+
+.season-steps small {
+    color: var(--muted);
+    font-size: 0.86rem;
+    overflow-wrap: anywhere;
+}
+
+.season-steps li.is-done small {
+    color: var(--ink);
+    font-weight: var(--fw-semibold);
+}
+
+.season-plan-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f4f6f3;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.season-plan-note.is-complete {
+    background: var(--green-soft);
+    color: var(--green-dark);
+}
+
+.season-history-more {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.9rem;
+}
+
+.season-history {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.season-history li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.season-history li:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.season-history li > div {
+    display: grid;
+    min-width: 0;
+}
+
+.season-history strong {
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+}
+
+.season-history small {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.season-history .text-link {
+    flex: none;
+    font-size: 0.88rem;
+}
+
+@media (max-height: 820px) {
+    .season-aside {
+        position: static;
+    }
+}
+
+/* body.css apila y centra el encabezado desde 1024 px: aquí cabe el botón al lado hasta 860 px y el texto va a la izquierda. */
+@media (max-width: 1024px) {
+    .page-hero.season-hero {
+        flex-direction: row;
+    }
+}
+
+@media (max-width: 860px) {
+    .page-hero.season-hero {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .season-aside-note {
+        align-self: start;
+        margin: -6px 0 14px;
+        padding-bottom: 0;
+    }
+
+    .form-actions .toolbar {
+        width: 100%;
+    }
+
+    .form-actions .toolbar .button {
+        flex: 1 1 140px;
+        justify-content: center;
+        min-height: 46px;
+    }
+}

@@ -1,0 +1,1222 @@
+/* ══════════ Ficha del predio — rediseño fiel al prototipo (Figma) ══════════
+   Se carga después de predios.css y solo en predio_detail.html; todo va bajo «.pf»,
+   así que no cambia Mis predios ni los formularios. */
+.pf {
+    --pf-ink: #0f1b2d;
+    --pf-text: #334155;
+    --pf-muted: #64748b;
+    --pf-faint: #94a3b8;
+    --pf-line: #e6eaee;
+    --pf-line-soft: #eef1f4;
+    --pf-green: #0b6b4b;
+    --pf-green-hover: #095a3f;
+    --pf-green-ink: #047857;
+    --pf-mint: #d5f5e6;
+    --pf-mint-soft: #f1fbf6;
+    --pf-mint-line: #a9e4c9;
+    --pf-track: #e2e8f0;
+    --pf-shadow: 0 1px 2px rgba(15, 27, 45, .04), 0 8px 24px rgba(15, 27, 45, .04);
+    --pf-radius: 22px;
+    display: grid;
+    min-width: 0;
+    color: var(--pf-text);
+}
+
+.pf>* {
+    min-width: 0;
+}
+
+.pf .card {
+    border-color: var(--pf-line);
+    border-radius: var(--pf-radius);
+    box-shadow: var(--pf-shadow);
+}
+
+.pf-kicker {
+    display: block;
+    color: var(--pf-green-ink);
+    font-size: .72rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+/* ── Cabecera ── */
+.pf-head {
+    padding: 0;
+    overflow: visible;
+}
+
+.pf-head-main {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 18px 24px 14px;
+}
+
+.pf-head-id {
+    justify-items: start;
+    min-width: 0;
+}
+
+.pf .detail-chips {
+    margin: 0;
+}
+
+.pf-head .state-chip {
+    padding: 4px 11px;
+    font-size: .68rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: .04em;
+}
+
+.pf-head .state-chip.is-pending {
+    background: #fff4e2;
+    border-color: #fde9c8;
+    color: #b45309;
+}
+
+.pf-head .state-chip.is-green {
+    background: var(--pf-mint);
+    border-color: var(--pf-mint-line);
+    color: var(--pf-green-ink);
+}
+
+.pf-head .state-chip.is-dark {
+    background: var(--pf-green);
+}
+
+.pf .pf-title {
+    margin: 0;
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -.02em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+.pf-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: 1.02rem;
+    font-weight: var(--fw-light);
+}
+
+.pf-location svg {
+    flex: 0 0 auto;
+}
+
+.pf .detail-head-actions {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+}
+
+.pf .btn-primary-agro,
+.pf .btn-secondary-agro {
+    border-radius: 14px;
+    font-weight: var(--fw-semibold);
+}
+
+.pf .btn-primary-agro {
+    background: var(--pf-green);
+    border-color: var(--pf-green);
+}
+
+.pf .btn-primary-agro:hover {
+    background: var(--pf-green-hover);
+    border-color: var(--pf-green-hover);
+}
+
+.pf .btn-secondary-agro {
+    border-color: var(--pf-line);
+    color: var(--pf-ink);
+    box-shadow: 0 1px 2px rgba(15, 27, 45, .05);
+}
+
+.pf .btn-secondary-agro:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.pf .btn-sm {
+    min-height: 36px;
+    border-radius: 11px;
+}
+
+.pf-head .row-menu-trigger {
+    border: 1px solid var(--pf-line);
+    background: #fff;
+}
+
+.pf-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 0;
+    margin: 0;
+    padding: 12px 24px 14px;
+    border-top: 1px solid var(--pf-line-soft);
+    border-radius: 0 0 var(--pf-radius) var(--pf-radius);
+    background: #fbfcfc;
+}
+
+.pf-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 30px;
+    margin-right: 30px;
+    border-right: 1px solid var(--pf-line);
+}
+
+.pf-stat:has(+ .pf-usage) {
+    margin-right: 0;
+    border-right: 0;
+}
+
+.pf-stat-ico {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    background: var(--pf-mint-soft);
+    color: var(--pf-green-ink);
+}
+
+.pf-stat-text {
+    display: grid;
+}
+
+.pf-stat-text small {
+    color: var(--pf-muted);
+    font-weight: var(--fw-light);
+}
+
+.pf-stat-text strong {
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+    line-height: 1.1;
+}
+
+.pf-usage {
+    display: grid;
+    flex: 1 1 260px;
+    max-width: 480px;
+    margin-left: auto;
+}
+
+.pf-usage-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--pf-text);
+}
+
+.pf-usage-top strong {
+    color: var(--pf-green-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.pf-usage-bar {
+    border-radius: 999px;
+    background: var(--pf-track);
+    overflow: hidden;
+}
+
+.pf-usage-bar span {
+    display: block;
+    max-width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pf-green);
+}
+
+.pf-usage small {
+    justify-self: end;
+    color: var(--pf-faint);
+    font-size: .78rem;
+    font-weight: var(--fw-light);
+}
+
+/* ── ¿Cómo deseas organizar tu predio? ── */
+.pf .use-card {
+    display: grid;
+    gap: 0;
+    align-items: stretch;
+    margin: 0;
+    padding: 34px 36px 30px;
+    border-color: #d3efe1;
+}
+
+.pf .use-copy {
+    display: grid;
+    justify-items: start;
+}
+
+.pf .use-title {
+    margin: 0;
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -.015em;
+    line-height: 1.2;
+}
+
+.pf .use-copy p {
+    max-width: none;
+    margin: 0;
+    color: var(--pf-muted);
+    font-weight: var(--fw-light);
+}
+
+.pf .use-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pf .use-options:has(> .use-option:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.pf .use-option {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 26px;
+    border: 1px solid var(--pf-line);
+    background: #fff;
+    box-shadow: none;
+}
+
+.pf .use-option.is-featured {
+    border-color: var(--pf-mint-line);
+    box-shadow: 0 0 0 3px rgba(169, 228, 201, .22);
+}
+
+.use-option-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.use-ico {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    background: var(--pf-mint);
+    color: var(--pf-green-ink);
+}
+
+.use-ico.is-plain {
+    background: #f1f5f9;
+    color: var(--pf-ink);
+}
+
+.use-ico svg {
+    width: 22px;
+    height: 22px;
+}
+
+.pf .use-option h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 2px 0 6px;
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.use-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--pf-mint);
+    color: var(--pf-green-ink);
+    font-size: .66rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.pf .use-option p {
+    margin: 0;
+    color: var(--pf-muted);
+    font-weight: var(--fw-light);
+    line-height: 1.45;
+}
+
+.pf .use-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    margin: auto 0 0;
+}
+
+.pf .use-field {
+    display: grid;
+    margin: 0;
+}
+
+.pf .use-field span {
+    color: var(--pf-ink);
+    font-weight: var(--fw-medium);
+}
+
+.pf .use-field input {
+    width: 100%;
+    padding: 0 16px;
+    border: 1px solid var(--pf-line);
+    background: #fff;
+    color: var(--pf-ink);
+    font: inherit;
+}
+
+.pf .use-field input::placeholder {
+    color: var(--pf-faint);
+    font-weight: var(--fw-light);
+}
+
+.pf .use-field input:focus {
+    border-color: var(--pf-green);
+    outline: 3px solid rgba(11, 107, 75, .16);
+}
+
+.pf .use-option .btn-primary-agro,
+.pf .use-option .btn-secondary-agro {
+    width: auto;
+    white-space: nowrap;
+}
+
+.pf .use-option>a.btn-primary-agro,
+.pf .use-option>a.btn-secondary-agro {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.pf .use-later {
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1px solid #cbd5e1;
+    border-radius: 0;
+    background: none;
+    color: var(--pf-muted);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+}
+
+.pf .use-later:hover {
+    border-color: var(--pf-green);
+    color: var(--pf-green);
+    background: none;
+}
+
+/* ── Vista geográfica: mapa + panel ── */
+.pf .predio-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(340px, 1fr);
+    grid-template-rows: auto 1fr;
+    margin-top: 0;
+}
+
+.pf-geo-head {
+    grid-column: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.pf-geo-head h2 {
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -.015em;
+    line-height: 1.2;
+}
+
+.pf-geo-head p {
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: 1.02rem;
+    font-weight: var(--fw-light);
+}
+
+.pf .detail-map-tools {
+    flex: 0 0 auto;
+}
+
+.pf .map-view-switch {
+    gap: 0;
+    border: 0;
+    background: #eef2f6;
+    box-shadow: none;
+}
+
+.pf .map-view-switch button {
+    color: var(--pf-muted);
+    font-weight: var(--fw-medium);
+}
+
+.pf .map-view-switch button:hover {
+    background: transparent;
+    color: var(--pf-ink);
+}
+
+.pf .map-view-switch button.is-active {
+    background: #fff;
+    color: var(--pf-ink);
+    box-shadow: 0 1px 3px rgba(15, 27, 45, .12);
+}
+
+.pf .predio-detail-layout .detail-map-card {
+    grid-column: 1;
+    position: sticky;
+    top: 88px;
+    min-height: 0;
+}
+
+.pf .detail-map-status {
+    margin: 0;
+}
+
+.pf-map-frame {
+    position: relative;
+    border: 1px solid #dde5e1;
+    border-radius: var(--pf-radius);
+    background: #e4ede4;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.pf .pf-map-frame .farm-map {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+}
+
+.pf-map-frame .leaflet-top.leaflet-left .leaflet-control-zoom {
+    margin: 18px 0 0 18px;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 27, 45, .14);
+    overflow: hidden;
+}
+
+.pf-map-frame .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    border-color: var(--pf-line-soft);
+    color: var(--pf-ink);
+    font-size: 18px;
+    font-weight: var(--fw-regular);
+    line-height: 44px;
+}
+
+.pf-zoom {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    z-index: 500;
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: rgba(15, 27, 45, .86);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: var(--fw-medium);
+    pointer-events: none;
+}
+
+.pf-zoom[hidden] {
+    display: none;
+}
+
+.pf-map-frame.is-empty {
+    display: grid;
+    place-items: center;
+    min-height: 380px;
+    padding: 28px 18px;
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, .5) 1px, transparent 1px) 0 0 / 64px 64px,
+        linear-gradient(0deg, rgba(255, 255, 255, .5) 1px, transparent 1px) 0 0 / 64px 64px,
+        #e4ede4;
+}
+
+.pf .detail-empty-state.pf-map-empty {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    width: min(100%, 440px);
+    padding: 30px 32px;
+    border: 0;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 10px 30px rgba(15, 27, 45, .08);
+    text-align: center;
+}
+
+.pf-empty-ico {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #fff4e2;
+    color: #b45309;
+}
+
+.pf-empty-ico.is-plain {
+    background: #f1f5f9;
+    color: var(--pf-faint);
+}
+
+.pf .detail-empty-state .pf-empty-ico svg {
+    width: 20px;
+    height: 20px;
+    color: inherit;
+}
+
+.pf .detail-empty-state strong {
+    color: var(--pf-ink);
+    font-size: 1rem;
+    font-weight: var(--fw-semibold);
+}
+
+.pf .detail-empty-state p {
+    max-width: 40ch;
+    margin: 0;
+    color: var(--pf-muted);
+    font-size: .88rem;
+    font-weight: var(--fw-light);
+    line-height: 1.5;
+}
+
+/* Panel lateral */
+.pf .detail-summary-card {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding: 0;
+    overflow: visible;
+}
+
+.pf .predio-detail-layout .detail-summary-card {
+    margin-top: 0;
+}
+
+.pf .detail-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 6px;
+    margin: 0;
+    border-bottom: 1px solid var(--pf-line-soft);
+}
+
+.pf .detail-tab {
+    justify-content: center;
+    padding: 0 12px;
+    color: var(--pf-faint);
+    font-weight: var(--fw-medium);
+}
+
+.pf .detail-tab:hover {
+    color: var(--pf-ink);
+}
+
+.pf .detail-tab.is-active {
+    background: #eef2f6;
+    color: var(--pf-ink);
+}
+
+.pf .detail-tab span {
+    background: #fff;
+    color: var(--pf-muted);
+    font-size: .72rem;
+}
+
+.pf .detail-tab:not(.is-active) span {
+    background: #f1f5f9;
+}
+
+/* Datos del predio en dos columnas compactas: etiqueta arriba y valor abajo. */
+.pf .detail-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    margin: 0;
+}
+
+.pf .detail-facts>div {
+    display: grid;
+    gap: 1px;
+    padding: 8px 0;
+    border: 0;
+    border-bottom: 1px solid var(--pf-line-soft);
+    border-radius: 0;
+    background: none;
+}
+
+.pf .detail-facts dt {
+    color: var(--pf-muted);
+    font-size: .76rem;
+    font-weight: var(--fw-regular);
+}
+
+.pf .detail-facts dd {
+    margin: 0;
+    color: var(--pf-ink);
+    font-size: .92rem;
+    font-weight: var(--fw-semibold);
+}
+
+.pf .detail-tab-panel h3 {
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.pf .detail-tab-panel h2:not(.sr-only) {
+    margin: 4px 0 8px;
+    color: var(--pf-ink);
+    font-size: 1.05rem;
+    font-weight: var(--fw-semibold);
+}
+
+.pf-note {
+    margin: 0;
+    color: var(--pf-text);
+    font-size: .94rem;
+    font-weight: var(--fw-light);
+    line-height: 1.5;
+}
+
+.pf .detail-plot {
+    gap: 6px;
+    margin-top: 8px;
+    border: 1px solid var(--pf-line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.pf .detail-plot-head strong {
+    color: var(--pf-ink);
+    font-weight: var(--fw-semibold);
+}
+
+.pf .detail-plot-head p,
+.pf .detail-plot p {
+    color: var(--pf-muted);
+    font-weight: var(--fw-light);
+}
+
+.pf .plot-actions {
+    margin: 4px 0;
+}
+
+/* Temporadas en la ficha: cada una en una o dos líneas (cultivo, estado y fechas seguidos; «Editar» a la derecha). */
+.pf .plot-season-list {
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.pf .plot-season-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.pf .plot-season-list li > span:not(.state-chip) {
+    color: var(--pf-muted);
+    font-size: .82rem;
+}
+
+.pf .plot-season-list li > a {
+    margin-left: auto;
+}
+
+.pf .detail-empty-state.pf-plots-empty {
+    border: 1px solid var(--pf-line);
+    background: #fbfcfc;
+}
+
+.pf-plots-empty strong {
+    font-size: .95rem;
+}
+
+.pf-foot-note {
+    margin: 14px 0 0;
+    font-size: .88rem;
+}
+
+@media (max-width: 1100px) {
+    .pf .predio-detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pf .detail-summary-card {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .pf .predio-detail-layout .detail-map-card {
+        position: static;
+    }
+
+}
+
+@media (max-width: 900px) {
+    .pf .use-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pf-usage {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .pf {
+        --pf-radius: 18px;
+    }
+
+    .pf-head-main {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pf .detail-head-actions {
+        justify-content: flex-start;
+    }
+
+    .pf-stat {
+        flex: 1 1 50%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .pf .use-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pf .use-option .btn-primary-agro,
+    .pf .use-option .btn-secondary-agro,
+    .pf .use-option>a.btn-primary-agro,
+    .pf .use-option>a.btn-secondary-agro {
+        width: 100%;
+        align-self: stretch;
+    }
+
+    .pf .use-later {
+        width: auto;
+        margin-right: 0;
+    }
+
+    .pf-geo-head {
+        flex-direction: column;
+    }
+
+}
+
+/* ── Fondo y migas de la ficha (la tipografía es la global de tema-figma.css) ── */
+.app-body:has(.pf) {
+    background: #f6f8f7;
+}
+
+.app-body:has(.pf) .crumbs {
+    margin-bottom: 14px;
+    color: #94a3b8;
+    font-size: .9rem;
+}
+
+.app-body:has(.pf) .crumbs a {
+    color: #94a3b8;
+}
+
+.app-body:has(.pf) .crumbs .is-current {
+    color: #0f1b2d;
+    font-weight: var(--fw-medium);
+}
+
+/* «← Mis predios»: botón de volver bien visible (en vez de un enlace gris diminuto). */
+.app-body:has(.pf) .crumbs a.crumbs-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    color: var(--green);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+}
+
+.app-body:has(.pf) .crumbs a.crumbs-back:hover {
+    background: var(--green-soft);
+    text-decoration: none;
+}
+
+.app-body:has(.pf) .crumbs a.crumbs-back svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ══════════ Ficha del predio compacta (28-nov): menos aire, todo alineado ══════════
+   Solo presentación y solo bajo «.pf». En escritorio y tablet (≥ 641 px); en móvil se mantiene
+   el diseño apilado de arriba, con algunos espacios más cortos al final. */
+.app-body:has(.pf) .crumbs {
+    margin-bottom: 8px;
+}
+
+.pf {
+    gap: 10px;
+    --pf-radius: 16px;
+}
+
+/* Cabecera: etiqueta al lado del nombre; ubicación debajo. */
+.pf-head-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+}
+
+.pf-head-id .pf-title {
+    order: 1;
+}
+
+.pf-head-id .detail-chips {
+    order: 2;
+}
+
+.pf-head-id .pf-location {
+    order: 3;
+    flex-basis: 100%;
+    font-size: .9rem;
+}
+
+.pf .pf-title {
+    font-size: clamp(1.25rem, 1.05rem + .6vw, 1.5rem);
+}
+
+.pf-location svg {
+    width: 15px;
+    height: 15px;
+}
+
+.pf .btn-secondary-agro {
+    min-height: 38px;
+}
+
+.pf-head .row-menu-trigger {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+}
+
+.pf-stat-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+}
+
+.pf-stat-ico svg {
+    width: 17px;
+    height: 17px;
+}
+
+.pf-stat-text {
+    gap: 1px;
+}
+
+.pf-stat-text small {
+    font-size: .78rem;
+}
+
+.pf-stat-text strong {
+    font-size: 1rem;
+}
+
+.pf-usage {
+    gap: 4px;
+}
+
+.pf-usage-top {
+    font-size: .82rem;
+}
+
+.pf-usage-bar {
+    height: 6px;
+}
+
+/* «¿Cómo deseas organizar tu predio?»: título y «Lo haré más tarde» en la misma fila. */
+.pf .use-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "copy later"
+        "opts opts";
+    column-gap: 16px;
+    background: #fff;
+}
+
+.pf .use-copy {
+    grid-area: copy;
+    gap: 2px;
+}
+
+.pf .use-title {
+    font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem);
+}
+
+.pf .use-copy p {
+    font-size: .9rem;
+}
+
+.pf .use-options {
+    grid-area: opts;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.pf .use-option {
+    gap: 10px;
+    border-radius: 14px;
+}
+
+.use-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+}
+
+.pf .use-option h3 {
+    font-size: 1rem;
+}
+
+.pf .use-option p {
+    font-size: .86rem;
+}
+
+.pf .use-form {
+    gap: 8px;
+}
+
+.pf .use-field {
+    gap: 4px;
+}
+
+.pf .use-field span {
+    font-size: .8rem;
+}
+
+.pf .use-field input {
+    height: 40px;
+    border-radius: 11px;
+}
+
+.pf .use-option .btn-primary-agro,
+.pf .use-option .btn-secondary-agro {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 11px;
+}
+
+.pf .use-later {
+    grid-area: later;
+    align-self: start;
+    justify-self: end;
+    margin: 4px 0 0;
+    font-size: .86rem;
+}
+
+/* Mapa y panel: el título del mapa más bajo y el panel sin relleno extra. */
+.pf .predio-detail-layout {
+    gap: 8px 14px;
+}
+
+.pf-geo-head {
+    align-items: center;
+}
+
+.pf-geo-head h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.pf .map-view-switch {
+    padding: 3px;
+    border-radius: 11px;
+}
+
+.pf .map-view-switch button {
+    min-height: 30px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: .82rem;
+}
+
+.pf .predio-detail-layout {
+    align-items: stretch;
+}
+
+/* El mapa toma el alto que deja el panel de Información (mínimo 340 px): sin hueco debajo del panel. */
+.pf .predio-detail-layout .detail-map-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pf .predio-detail-layout .pf-map-frame {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.pf .predio-detail-layout .detail-summary-card {
+    align-self: stretch;
+}
+
+.pf .detail-map-status:empty {
+    display: none;
+}
+
+.pf .pf-map-frame .farm-map {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 340px;
+}
+
+@media (max-width: 1100px) {
+    .pf .pf-map-frame .farm-map {
+        flex: none;
+        height: clamp(300px, 50vh, 440px);
+        min-height: 300px;
+    }
+}
+
+.pf .detail-tabs {
+    padding: 6px;
+}
+
+.pf .detail-tab {
+    min-height: 30px;
+    border-radius: 9px;
+    font-size: .85rem;
+}
+
+.pf .detail-tab-panel {
+    padding: 4px 14px 12px;
+}
+
+.pf .detail-facts > div {
+    padding: 6px 0;
+}
+
+.pf .detail-tab-panel h3 {
+    margin: 10px 0 6px;
+    font-size: .95rem;
+}
+
+.pf .detail-plot {
+    padding: 10px 12px;
+}
+
+/* «Aún no hay potreros»: una franja baja en vez de un bloque centrado alto. */
+.pf .detail-empty-state.pf-plots-empty {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 0 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.pf-plots-empty .pf-empty-ico {
+    grid-row: span 2;
+    width: 32px;
+    height: 32px;
+}
+
+.pf .detail-empty-state.pf-plots-empty strong {
+    font-size: .88rem;
+}
+
+.pf .detail-empty-state.pf-plots-empty p {
+    margin: 0;
+    font-size: .8rem;
+}
+
+@media (min-width: 641px) {
+    .pf-head-main {
+        padding: 12px 18px 10px;
+    }
+
+    .pf-stats {
+        padding: 8px 18px 10px;
+    }
+
+    .pf-stat {
+        gap: 10px;
+        padding-right: 18px;
+        margin-right: 18px;
+    }
+
+    .pf-usage {
+        max-width: 380px;
+    }
+
+    .pf .use-card {
+        padding: 14px 18px 16px;
+    }
+
+    .pf .use-option {
+        padding: 12px 14px;
+    }
+}
+
+@media (max-width: 640px) {
+    .pf-head-main {
+        padding: 14px 16px 12px;
+    }
+
+    .pf-stats {
+        gap: 10px 0;
+        padding: 10px 16px 12px;
+    }
+
+    .pf .use-card {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "copy"
+            "opts"
+            "later";
+        padding: 14px 14px 12px;
+    }
+
+    .pf .use-option {
+        padding: 12px;
+    }
+
+    .pf .use-later {
+        justify-self: center;
+        margin-top: 10px;
+    }
+
+    .pf-geo-head {
+        align-items: flex-start;
+    }
+
+    .pf .detail-tab-panel {
+        padding: 4px 14px 12px;
+    }
+}
