@@ -1,0 +1,20 @@
+# Variables de entorno: nunca subir credenciales (sí se versiona .env.example)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Bases de datos locales y respaldos
+*.sqlite3
+backups/
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
