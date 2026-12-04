@@ -307,10 +307,9 @@ class TerrainTests(TestCase):
                 'Reportes',
             ],
         )
-        self.assertEqual(
-            regex.findall(r'<p class="nav-section">([^<]+)</p>', nav),
-            ['Mi terreno', 'Trabajo del campo', 'Herramientas', 'Informes'],
-        )
+        # Los grupos se separan con una línea fina, sin títulos en mayúsculas.
+        self.assertEqual(nav.count('<hr class="nav-separator">'), 3)
+        self.assertNotIn('nav-section', nav)
         # Las pantallas que salieron del menú siguen existiendo: el buscador está en la barra superior.
         self.assertIn('action="/busqueda/"', html)
         self.assertEqual(self.client.get('/busqueda/').status_code, 200)
@@ -722,8 +721,8 @@ class TerrainTests(TestCase):
         event = self.predio.historial.get(accion=PredioHistorial.Accion.POTRERO_CREADO)
         self.assertEqual(event.superficie_nueva_ha, plot.superficie_ha)
         self.assertEqual(event.potrero, plot)
-        self.assertContains(response, 'MIS PREDIOS REGISTRADOS')
-        self.assertContains(response, 'POTREROS DE ESTE PREDIO')
+        self.assertContains(response, '<h2 id="farm-picker-title">Mis predios</h2>')
+        self.assertContains(response, 'Potreros de este predio')
         self.assertNotContains(response, 'HISTORIAL DE POTREROS')
         self.assertContains(response, f'data-select-plot="{plot.pk}"')
         selected_response = self.client.get('/predios/', {'predio': str(self.predio.pk)})
@@ -885,7 +884,7 @@ class TerrainTests(TestCase):
         listing = self.client.get('/predios/')
         form = self.client.get(self.url)
         self.assertContains(listing, 'predios-map.js')
-        self.assertContains(listing, 'Información seleccionada')
+        self.assertContains(listing, 'id="selected-terrain"')
         self.assertContains(listing, 'selected-terrain-details')
         self.assertNotContains(listing, 'turf.min.js')
         self.assertContains(form, 'id="cancel-drawing"')
@@ -3324,8 +3323,9 @@ class VisualVarietyTests(TestCase):
         self.assertIn('Planificación <strong>3 de 3</strong>', html)
         self.assertRegex(html, rf'data-plot-plan="{self.bare.pk}"\s+hidden')  # sin cultivo no se inventa un avance
         self.assertNotRegex(html, r'Planificación <strong>\d+%')
-        self.assertIn('Siguiente paso', html)
-        self.assertIn('→ Asigna un cultivo a «Potrero pelado»', html)
+        self.assertNotIn('Siguiente paso', html)
+        self.assertIn('<p>Potrero pelado aún no tiene cultivo</p>', html)  # mensaje según el estado real
+        self.assertIn('>Asignar cultivo<i data-lucide="arrow-right"', html)  # con su acción
 
     def test_payload_exposes_task_and_plan_data_for_the_side_panel(self):
         self.labor(self.planned, 3)
@@ -3387,7 +3387,7 @@ class VisualVarietyTests(TestCase):
         source = (Path(__file__).resolve().parent.parent / 'static' / 'js' / 'predios-map.js').read_text(
             encoding='utf-8'
         )
-        for marker in ("'Abrir predio'", "'Labores pendientes'", "'Potreros'", "'Planificar siembra'"):
+        for marker in ("'Abrir predio'", "'Labores pendientes'", "'Potreros'"):
             self.assertIn(marker, source)
         # El recuadro «Próxima acción» ya no se genera (llevaba a una página con error).
         for gone in ('Próxima acción', 'nextAction', 'drawer-next', 'Definir planificación'):
@@ -3589,9 +3589,11 @@ class CalculatorGuidedFlowTests(IntegrationBase):
         for step in ('plot', 'crop', 'area', 'dose', 'go'):
             self.assertIn(f'data-step="{step}"', html)
         llevar_panel = html.split('id="tool-llevar"', 1)[1].split('id="tool-alcanza"', 1)[0]
-        self.assertEqual(llevar_panel.count('class="calc-step"'), 5)
-        for group in ('Paso 1 · Dónde vas a trabajar', 'Paso 2 · Superficie y dosis', 'Paso 3 · Calcular'):
+        self.assertEqual(llevar_panel.count('class="calc-step"'), 4)
+        self.assertIn('class="calc-step calc-go" data-step="go"', llevar_panel)  # calcular: pie del formulario
+        for group in ('Paso 1 · Dónde vas a trabajar', 'Paso 2 · Cuánto necesitas'):
             self.assertIn(group, llevar_panel)
+        self.assertNotIn('Paso 3 · Calcular', llevar_panel)
         self.assertNotIn('id="calc-summary"', llevar_panel)  # el potrero y el cultivo ya se ven en las tarjetas
         for marker in (
             'id="calc-status"',
@@ -3844,11 +3846,11 @@ class GuidedJourneyTests(IntegrationBase):
         self.assertEqual(journey['next']['url'], f'/predios/{empty_farm.pk}/potreros/nuevo/')
 
     def test_journey_is_shown_only_on_home_and_my_farms(self):
-        for url in ('/', '/predios/'):
+        for url in ('/',):
             html = self.client.get(url).content.decode()
             self.assertIn('class="journey no-print"', html, url)
             self.assertIn('Progreso de planificación', html, url)
-        for url in ('/calendario/', '/reportes/', '/actividades/', '/calculadoras/', '/productos/'):
+        for url in ('/predios/', '/calendario/', '/reportes/', '/actividades/', '/calculadoras/', '/productos/'):
             self.assertNotIn('class="journey no-print"', self.client.get(url).content.decode(), url)
         # El Centro de decisiones y las calculadoras no llevan la ruta de seis pasos.
         self.assertNotIn('class="journey no-print"', self.client.get('/decisiones/').content.decode())

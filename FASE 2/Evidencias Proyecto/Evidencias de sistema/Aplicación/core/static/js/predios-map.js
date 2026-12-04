@@ -104,6 +104,7 @@
   function configureTiles() {
     // Fondo del mapa: Google Maps si hay clave configurada; si no (o si Google la rechaza) el mapa de respaldo.
     const base = window.AgroBasemap.create(map, config, {
+      nativo: !form, // el listado es solo de consulta: zoom y gestos propios de Google Maps
       onTileError: () => {
         setStatus(
           'No se cargaron algunas teselas del mapa. Puedes seguir dibujando; comprueba la conexión si el fondo aparece vacío.',
@@ -450,29 +451,15 @@
     const emptyState = document.getElementById('selected-terrain-empty');
     if (!details || !emptyState) return;
     details.replaceChildren();
-    const list = (parent) => {
-      const dl = el('dl', 'terrain-facts');
-      parent.appendChild(dl);
-      return (label, value) => dl.append(el('dt', '', label), el('dd', '', value));
-    };
-    // Panel compacto: lo esencial a la vista (superficie, cultivo, fechas, avance y UNA acción principal) y el resto
-    // plegado, para no alargar la página en el celular. Las acciones habituales están en el menú «⋯» de cada tarjeta.
+    // Panel compacto: lo esencial a la vista (superficie, cultivo, fechas, avance y UNA acción principal). Las acciones
+    // habituales están en el menú «⋯» de cada tarjeta y el detalle completo en «Ver ficha».
     const key = (parent, label, value, wide) => {
       const tile = el('div', 'terrain-key' + (wide ? ' is-wide' : ''));
       tile.append(el('span', '', label), el('strong', '', value));
       parent.appendChild(tile);
       return tile;
     };
-    const fold = (title) => {
-      const box = el('details', 'terrain-fold');
-      box.appendChild(el('summary', '', title));
-      const body = el('div', 'terrain-fold-body');
-      box.appendChild(body);
-      details.appendChild(box);
-      return body;
-    };
     const farmPlots = farmData.plots.filter((item) => String(item.predio) === String(farm.id));
-    const assignedArea = farmPlots.reduce((sum, item) => sum + Number(item.areaHa || 0), 0);
 
     if (plot) {
       const head = el('div', 'terrain-panel-head');
@@ -490,7 +477,7 @@
       const keys = el('div', 'terrain-keys');
       key(keys, 'Superficie', fmtHa(plot.areaHa, 2) + ' ha', !plot.crop);
       if (plot.crop) {
-        key(keys, 'Cultivo', plot.crop);
+        key(keys, 'Cultivo', plot.crop + (plot.variety ? ' · ' + plot.variety : ''));
         if (plot.sowing || plot.harvest) {
           key(keys, 'Siembra', plot.sowing ? fmtDate(plot.sowing) : 'Sin fecha');
           key(keys, 'Cosecha', plot.harvest ? fmtDate(plot.harvest) : 'Sin fecha');
@@ -530,62 +517,7 @@
       plotOpen.href = plot.detailUrl;
       plotActions.appendChild(plotOpen);
       details.appendChild(plotActions);
-
-      const more = fold('Más datos y herramientas');
-      const addMore = list(more);
-      addMore('Superficie', fmtHa(plot.areaM2, 0) + ' m²');
-      if (plot.perimeterM !== null && plot.perimeterM !== undefined) addMore('Perímetro', formatLength(plot.perimeterM));
-      if (plot.crop) {
-        addMore('Variedad', plot.variety || 'No registrada');
-        addMore('Temporada', plot.season || 'Sin rótulo');
-        addMore('Estado', plot.status || 'No disponible');
-      }
-      addMore('Predio', farm.name + ' · ' + fmtHa(farm.area, 2) + ' ha');
-      addMore('Ubicación', farm.location || 'No registrada');
-      const crops = [...new Set(farmPlots.map((item) => item.crop).filter(Boolean))];
-      addMore('Cultivos del predio', crops.length ? crops.join(', ') : 'Sin cultivos asignados');
-      const tools = el('div', 'terrain-tool-links');
-      tools.appendChild(el('span', 'terrain-tool-label', 'Usar este potrero en:'));
-      const addLink = (label, href) => {
-        const link = el('a', 'btn-ghost-agro btn-compact', label);
-        link.href = href;
-        tools.appendChild(link);
-        return link;
-      };
-      addLink('Planificar siembra', plotActionUrl('calendar', plot, farm));
-      addLink('Calcular semillas', plotActionUrl('seeds', plot, farm));
-      addLink('Calcular fertilizantes', plotActionUrl('inputs', plot, farm));
-      more.appendChild(tools);
-      const farmOpen = el('a', 'btn-ghost-agro btn-compact', 'Abrir predio');
-      farmOpen.href = farm.detailUrl;
-      more.appendChild(farmOpen);
-
-      const seasons = plot.seasons || [];
-      const history = fold('Historial de cultivos (' + seasons.length + ')');
-      if (seasons.length) {
-        const ol = el('ol', 'season-list');
-        seasons.forEach((season, index) => {
-          const item = el('li', index === 0 ? 'is-current' : '');
-          item.append(
-            el(
-              'strong',
-              '',
-              (season.season ? season.season + ' · ' : '') +
-                season.crop +
-                (season.variety ? ' · ' + season.variety : ''),
-            ),
-          );
-          const parts = [index === 0 ? 'Actual' : 'Anterior', season.statusLabel];
-          if (season.sowingDate) parts.push('siembra ' + fmtDate(season.sowingDate));
-          if (season.harvestDate) parts.push('cosecha ' + fmtDate(season.harvestDate));
-          item.append(el('span', '', parts.join(' · ')));
-          if (season.notes) item.append(el('small', '', season.notes));
-          ol.appendChild(item);
-        });
-        history.appendChild(ol);
-      } else {
-        history.appendChild(el('p', 'muted', 'Aún no hay temporadas registradas para este potrero.'));
-      }
+      // Lo demás (perímetro, temporadas anteriores, herramientas) está en «Ver ficha» y en el menú ⋯ del potrero.
     } else {
       const farmHead = el('div', 'terrain-panel-head');
       farmHead.append(el('span', 'terrain-eyebrow', 'Predio seleccionado'), el('h3', '', farm.name));
@@ -593,24 +525,41 @@
       const line = el('p', 'terrain-line');
       line.append(el('strong', '', fmtHa(farm.area, 2) + ' ha'), ' · ' + (farm.location || 'Ubicación no registrada'));
       details.appendChild(line);
+      // Cada indicador lleva a donde se ve el detalle (con el predio elegido): no son solo números.
       const stats = el('div', 'drawer-stats');
-      const addStat = (label, value, tone) => {
-        const box = el('div', 'drawer-stat' + (tone ? ' ' + tone : ''));
+      const addStat = (label, value, href, tone, title) => {
+        const box = el('a', 'drawer-stat is-link' + (tone ? ' ' + tone : ''));
+        box.href = href;
+        box.title = title;
         box.append(el('strong', '', String(value)), el('span', '', label));
         stats.appendChild(box);
+        return box;
       };
-      addStat('Potreros', farmPlots.length);
-      addStat('Cultivos', farm.cropCount || 0);
-      addStat('Labores pendientes', farm.pendingTasks || 0, farm.overdueTasks ? 'is-alert' : '');
-      details.appendChild(stats);
-      const more = fold('Más datos');
-      const addFarm = list(more);
-      if (farm.perimeterM !== null && farm.perimeterM !== undefined) addFarm('Perímetro', formatLength(farm.perimeterM));
-      addFarm(
-        'Superficie en potreros',
-        fmtHa(assignedArea, 2) + ' ha · sin asignar ' + fmtHa(Math.max(0, Number(farm.area) - assignedArea), 2) + ' ha',
+      const plotsLink = addStat('Potreros', farmPlots.length, '#farm-plots-picker', '', 'Ver los potreros de este predio');
+      plotsLink.addEventListener('click', (event) => {
+        const target = document.getElementById('farm-plots-picker');
+        if (!target || target.hidden) return; // sin la sección visible, el enlace no hace nada raro
+        event.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      addStat('Cultivos', farm.cropCount || 0, farm.detailUrl + '#potreros-asociados', '', 'Ver cultivos y planificación en la ficha del predio');
+      addStat(
+        'Labores pendientes',
+        farm.pendingTasks || 0,
+        farm.tasksUrl,
+        farm.overdueTasks ? 'is-alert' : '',
+        farm.pendingTasks ? 'Ver las labores pendientes de este predio' : 'Ver todas las labores de este predio',
       );
-      addFarm('Última modificación', farm.updated || 'No disponible');
+      details.appendChild(stats);
+      // Siguiente paso del predio, con su acción real (mismo texto y destino que la tarjeta).
+      if (farm.nextStep) {
+        const next = el('div', 'farm-next is-' + farm.nextStep.key);
+        next.appendChild(el('p', '', farm.nextStep.title));
+        const go = el('a', 'farm-next-cta', farm.nextStep.cta);
+        go.href = farm.nextStep.url;
+        next.appendChild(go);
+        details.appendChild(next);
+      }
       const farmOpen = el('a', 'btn-secondary-agro btn-sm', 'Abrir predio');
       farmOpen.href = farm.detailUrl;
       details.appendChild(farmOpen);
@@ -644,8 +593,8 @@
       // «Agregar potrero» solo aparece cuando el predio ya tiene potreros; si no, el estado vacío ofrece «Configurar potrero».
       createPlotLink.hidden = farmPlots.length === 0;
     }
-    const showPlotsButton = document.getElementById('show-selected-farm-plots');
-    if (showPlotsButton) showPlotsButton.disabled = farmPlots.length === 0;
+    const showAllButton = document.getElementById('show-all-farms');
+    if (showAllButton) showAllButton.hidden = false;
     const params = new URLSearchParams(window.location.search);
     params.set('predio', farm.id);
     if (plot) params.set('potrero', plot.id);
@@ -983,8 +932,6 @@
   }
 
   function addDrawingPoint(event) {
-    // Con Google Maps activo solo cuentan los toques que entrega Google (así un arrastre no marca una esquina).
-    if (map.agroGoogleMaster && !event.fromGoogle) return;
     if (!drawing) {
       // Formulario de potrero: un toque suelto no deja un marcador (se confundía con el perímetro). El punto exacto
       // solo se marca con «Ubicación exacta (avanzado)» abierta; las coordenadas siguen disponibles ahí.
@@ -1330,8 +1277,8 @@
           : 'Selecciona un predio para registrar y administrar sus potreros.'
         : 'No tienes predios registrados.',
     );
-    const showPlotsButton = document.getElementById('show-selected-farm-plots');
-    if (showPlotsButton) showPlotsButton.disabled = true;
+    const showAllButton = document.getElementById('show-all-farms');
+    if (showAllButton) showAllButton.hidden = true;
     if (map && viewBounds.isValid()) map.fitBounds(viewBounds, { padding: [24, 24], maxZoom: 16 });
     else if (map) map.setView(melipillaCenter, 11);
     const params = new URLSearchParams(window.location.search);
@@ -1642,7 +1589,6 @@
       farmData.plots.filter((plot) => plot.crop).length + ' con cultivo',
     ].join(' · ')));
     if (farmData.plots.length) {
-      details.append(el('p', 'overview-hint', 'Elige un potrero para ver su ficha:'));
       const list = el('ul', 'overview-plots');
       farmData.plots.forEach((plot) => {
         const item = el('li');
@@ -1697,10 +1643,6 @@
       if (mapCard) mapCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('show-all-farms')?.addEventListener('click', showAllFarms);
-    document.getElementById('show-selected-farm-plots')?.addEventListener('click', () => {
-      const farm = farmData.predios.find((item) => String(item.id) === selectedFarmId);
-      if (farm) selectFarm(farm, true);
-    });
     document.addEventListener('click', (event) => {
       const trigger = event.target.closest('[data-assign-crop]');
       if (!trigger) return;
