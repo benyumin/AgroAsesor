@@ -805,11 +805,6 @@
 }
 
 /* Máximo permitido de cada número: una línea discreta bajo el campo */
-.decision-center .calc-max {
-    display: block;
-    color: var(--muted);
-    font-size: .78rem;
-}
 
 /* Resultado: menos relleno; la lista de pendientes muestra solo lo que falta */
 .decision-center #tool-llevar .result-value,
@@ -862,3 +857,154 @@
         padding: 0 12px 4px;
     }
 }
+
+/* ---------- Mapa real del potrero (calc-mapa.js), arriba del resultado en las tres herramientas ---------- */
+.decision-center .calc-mapa {
+    position: relative;
+    order: -2; /* primero en la columna, también cuando el resultado se adelanta (order: -1) */
+    margin: 0 0 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.decision-center .calc-mapa[hidden] {
+    display: none;
+}
+
+.decision-center .calc-mapa-lienzo {
+    height: 260px;
+    background: #e8ece9;
+}
+
+.decision-center .calc-mapa .map-view-switch {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(42, 58, 45, .16);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(30, 45, 32, .2);
+}
+
+.decision-center .calc-mapa .map-view-switch button {
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--green-dark);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.decision-center .calc-mapa .map-view-switch button.is-active {
+    background: var(--green-dark);
+    color: #fff;
+}
+
+.decision-center .calc-mapa .map-view-switch button:focus-visible {
+    outline: 3px solid #79a97e;
+    outline-offset: 2px;
+}
+
+/* En el mapa chico no se tapa el potrero con el aviso del mapa base (ese aviso ya sale en «Mis predios»). */
+.decision-center .calc-mapa .map-base-notice {
+    display: none;
+}
+
+/* ---------- Paso 2: superficie y cantidad por hectárea, sin líneas de relleno ---------- */
+#tool-llevar .calc-dose-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+#tool-llevar .calc-dose-row .field {
+    flex: 1 1 200px;
+    max-width: 260px;
+    margin-bottom: 0;
+}
+
+#tool-llevar .calc-dose-row .calc-unit-field {
+    flex: 0 1 140px;
+}
+
+#tool-llevar #calc-area {
+    max-width: 260px;
+}
+
+#tool-llevar .calc-step[data-step="area"] .unit-input {
+    max-width: 260px;
+}
+
+#tool-llevar .calc-dose-help {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+/* ---------- Paso final (Calcular / Comprobar): pie del formulario con el botón a la vista ---------- */
+.decision-center .calc-go {
+    display: block;
+    margin: 6px -16px 0;
+    padding: 14px 16px !important;
+    border-top: 1px solid var(--line);
+    background: #f7f9f8;
+}
+
+.decision-center .calc-go::before {
+    display: none;
+}
+
+.decision-center .calc-go .calc-step-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    opacity: 1;
+}
+
+.decision-center .calc-go .calc-step-head p {
+    display: block;
+    margin: 0;
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+.decision-center .calc-go .error:empty {
+    display: none;
+}
+
+.decision-center .calc-go .calc-actions {
+    margin: 0;
+}
+
+.decision-center .calc-go .calc-submit {
+    min-width: 200px;
+}
+
+/* Deshabilitado: gris legible (antes era un verde pálido con texto casi invisible). */
+.decision-center .calc-submit:disabled,
+.decision-center #calc-pdf:disabled,
+.decision-center .calc-result-card button:disabled {
+    border-color: #d5ddd8;
+    background: #e6eae8;
+    color: #5b6b63;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+/* ¿Me alcanza?: el potrero y el cultivo ya se ven en sus tarjetas y en el mapa; sin el resumen repetido. */
+.decision-center #tool-alcanza .calc-summary {
+    display: none !important;
+}
+
+/* Los «Máximo …» se validan al calcular: sin líneas fijas bajo cada campo. */
+

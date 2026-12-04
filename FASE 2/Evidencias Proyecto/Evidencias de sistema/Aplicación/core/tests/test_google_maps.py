@@ -77,7 +77,8 @@ class GoogleMapsConfigTests(TestCase):
 
     @override_settings(GOOGLE_MAPS_API_KEY='clave-de-prueba-123')
     def test_la_clave_no_aparece_en_otros_modulos(self):
-        for url in ('/', '/calendario/', '/decisiones/', '/productos/'):
+        # La calculadora (/decisiones/) también la usa: muestra el mapa del potrero en «Resultado».
+        for url in ('/', '/calendario/', '/productos/'):
             self.assertNotContains(self.client.get(url), 'clave-de-prueba-123', msg_prefix=url)
 
     def test_la_clave_no_esta_escrita_en_el_codigo_ni_en_el_ejemplo_de_entorno(self):
@@ -132,19 +133,31 @@ class GoogleMapsScriptTests(TestCase):
         regla = re.search(r'\.map-draw-mode button \{(.*?)\}', css, re.S).group(1)
         self.assertIn('min-height: 48px;', regla)
         self.assertIn('@media (pointer: coarse)', css)
-        self.assertIn('.agro-google-base', css)
 
-    def test_google_maneja_los_gestos_y_leaflet_solo_lo_sigue(self):
+    def test_google_va_dentro_de_leaflet_y_se_mueve_junto_con_los_poligonos(self):
         js = fuente('js', 'agro-basemap.js')
-        self.assertIn("gestureHandling: 'greedy'", js)  # gestos oficiales de Google
-        self.assertIn('zoomControl: true,', js)  # botones + y − de Google
-        self.assertIn("const GESTURES = ['dragging', 'touchZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'];", js)
-        self.assertIn('GESTURES.forEach((name) => map[name] && map[name].disable());', js)  # sin doble proceso
-        self.assertIn("if (isGoogleActive()) return; // la rueda la maneja Google", js)
-        self.assertIn("state.gmap.addListener('center_changed', followGoogle);", js)
-        self.assertIn("map.setView([center.lat(), center.lng()], zoom, { animate: false });", js)
-        self.assertIn('fromGoogle: true,', js)
-        self.assertIn('if (map.agroGoogleMaster && !event.fromGoogle) return;', fuente('js', 'predios-map.js'))
+        # Google solo pinta el fondo: sin gestos propios ni botones; los maneja Leaflet.
+        self.assertIn("gestureHandling: 'none'", js)
+        self.assertIn('disableDefaultUI: true,', js)
+        # El fondo vive en un panel de Leaflet bajo los polígonos: al arrastrar se mueven juntos.
+        self.assertIn("map.createPane('agroGoogle')", js)
+        self.assertIn('pane.style.zIndex = 150;', js)
+        self.assertIn("map.on('moveend zoomend viewreset resize', syncGoogle);", js)
+        self.assertIn('state.gmap.moveCamera({ center: { lat: center.lat, lng: center.lng }, zoom: map.getZoom() });', js)
+        for viejo in ('followGoogle', 'fromGoogle', 'agroGoogleMaster'):
+            self.assertNotIn(viejo, js)
+        self.assertNotIn('agroGoogleMaster', fuente('js', 'predios-map.js'))
+
+    def test_mapas_de_consulta_usan_el_zoom_de_google_y_google_dibuja_los_poligonos(self):
+        js = fuente('js', 'agro-basemap.js')
+        self.assertIn('if (opts.nativo) return useGoogleNativo(maps);', js)
+        self.assertIn("gestureHandling: 'greedy',", js)  # gestos y zoom suave de Google Maps
+        self.assertIn('new maps.Polygon(', js)  # el polígono lo pinta Google: no se separa del terreno
+        self.assertIn("gmap.addListener('idle', seguir);", js)
+        self.assertIn('nativo: !form,', fuente('js', 'predios-map.js'))  # los formularios de dibujo siguen con Leaflet
+        self.assertIn('nativo: true,', fuente('js', 'predio-detail.js'))
+        self.assertIn('{ nativo: true, compacto: true }', fuente('js', 'calc-mapa.js'))
+        self.assertIn('keyboardShortcuts: !opts.compacto,', js)
         for archivo in ('predios-map.js', 'predio-detail.js'):
             self.assertIn('window.AgroBasemap.MAP_OPTIONS', fuente('js', archivo))
 

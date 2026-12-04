@@ -2,7 +2,7 @@
 {% load static agro_assets %}
 {% block title %}{{ heading }} · AgroAsesor{% endblock %}
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/activities.css' %}?v=12">
+    <link rel="stylesheet" href="{% static 'css/activities.css' %}?v=13">
     <link rel="stylesheet" href="{% static 'css/temporada-form.css' %}?v=3">
 {% endblock %}
 {% block content %}
@@ -19,7 +19,7 @@
         </div>
         <div class="toolbar">
             <a class="button secondary"
-               href="{% url 'predio_detail' predio.pk %}#potrero-{{ potrero.pk }}">Volver al predio</a>
+               href="{% if volver_url %}{{ volver_url }}{% else %}{% url 'predio_detail' predio.pk %}#potrero-{{ potrero.pk }}{% endif %}">{% if volver_url %}Volver a Mis predios{% else %}Volver al predio{% endif %}</a>
         </div>
     </div>
     <div class="activity-layout season-layout">
@@ -79,7 +79,7 @@
                 <p class="muted">Los campos con <span class="req">*</span> son obligatorios.</p>
                 <div class="toolbar">
                     <a class="button secondary"
-                       href="{% url 'predio_detail' predio.pk %}#potrero-{{ potrero.pk }}">Cancelar</a>
+                       href="{% if volver_url %}{{ volver_url }}{% else %}{% url 'predio_detail' predio.pk %}#potrero-{{ potrero.pk }}{% endif %}">Cancelar</a>
                     <button class="button" type="submit">Guardar planificación</button>
                 </div>
             </div>

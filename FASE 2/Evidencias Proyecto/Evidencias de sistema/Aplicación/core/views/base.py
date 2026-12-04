@@ -8,6 +8,7 @@ from django.utils.cache import add_never_cache_headers
 from ..auth import es_administrador
 from ..catalog import (
     catalog_payload,
+    catalog_payload_cultivos,
     crop_picker_data,
     empty_catalog_payload,
 )
@@ -79,7 +80,7 @@ def build_menu(request, current):
 
 # El progreso de planificación (seis etapas) se muestra solo en Inicio y Mis predios. Actividades, Calendario,
 # Calculadoras, Catálogo y Reportes no lo llevan; el Centro de decisiones arranca directo en la herramienta.
-JOURNEY_PAGES = {'dashboard', 'predios'}
+JOURNEY_PAGES = {'dashboard'}  # en «Mis predios» cada tarjeta ya muestra su siguiente paso
 
 # Plantillas que leen los predios del usuario (``farm_data`` / ``agro-farms``) o el catálogo (``catalog`` /
 # ``agro-catalog``), en la propia plantilla o en sus JavaScript:
@@ -94,9 +95,17 @@ JOURNEY_PAGES = {'dashboard', 'predios'}
 FARM_DATA_TEMPLATES = frozenset(
     {'predios.html', 'terreno_form.html', 'decisiones.html', 'dashboard.html', 'busqueda.html'}
 )
-CATALOG_TEMPLATES = frozenset(
-    {'predios.html', 'decisiones.html', 'calendario.html', 'activity_form.html', 'busqueda.html'}
-)
+CATALOG_TEMPLATES = frozenset({'decisiones.html', 'calendario.html', 'activity_form.html', 'busqueda.html'})
+# Pantallas que solo eligen un cultivo (y su variedad): reciben el catálogo liviano.
+CROP_CATALOG_TEMPLATES = frozenset({'predios.html'})
+
+
+def _catalogo_para(template):
+    if template in CATALOG_TEMPLATES:
+        return catalog_payload()
+    if template in CROP_CATALOG_TEMPLATES:
+        return catalog_payload_cultivos()
+    return empty_catalog_payload()
 
 
 def journey_payload(user, current):
@@ -297,17 +306,17 @@ def render_page(request, template, current, extra=None):
         'home_url': reverse('admin_panel') if es_admin else reverse('dashboard'),
         'current': current,
         'query': request.GET.get('q', ''),
-        'catalog': extra.get('catalog')
-        or (catalog_payload() if template in CATALOG_TEMPLATES else empty_catalog_payload()),
+        'catalog': extra.get('catalog') or _catalogo_para(template),
         'farm_data': extra.get('farm_data')
         or (farm_payload(request.user) if template in FARM_DATA_TEMPLATES else empty_farm_payload()),
-        'pending_activities': ActividadAgricola.objects.filter(
+        # Lista (no consulta perezosa): la plantilla la lee dos veces (aviso y menú) y así se consulta una sola vez.
+        'pending_activities': list(ActividadAgricola.objects.filter(
             EN_POTREROS_VIGENTES,
             usuario=request.user,
             estado=ActividadAgricola.Estado.PENDIENTE,
         )
         .select_related('potrero', 'potrero__predio')
-        .order_by('fecha_programada', 'pk')[:5],
+        .order_by('fecha_programada', 'pk')[:5]),
         'phase_a': current
         in {
             'dashboard',

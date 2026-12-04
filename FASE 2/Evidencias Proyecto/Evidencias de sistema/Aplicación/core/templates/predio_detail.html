@@ -4,11 +4,11 @@
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'css/predios-01-base.css' %}?v=39">
     <link rel="stylesheet" href="{% static 'css/predios-02-panel.css' %}?v=39">
-    <link rel="stylesheet" href="{% static 'css/predios-03-ficha-mis-predios.css' %}?v=39">
+    <link rel="stylesheet" href="{% static 'css/predios-03-ficha-mis-predios.css' %}?v=40">
     <link rel="stylesheet" href="{% static 'css/predios-04-registro-potrero.css' %}?v=39">
     <link rel="stylesheet" href="{% static 'css/predios-05-potrero-dos-columnas.css' %}?v=39">
     <link rel="stylesheet" href="{% static 'css/predios-06-compacto-registro.css' %}?v=39">
-    <link rel="stylesheet" href="{% static 'css/mapa-google.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/mapa-google.css' %}?v=3">
     <link rel="stylesheet" href="{% static 'css/predio-ficha.css' %}?v=6">
 {% endblock %}
 {% block content %}
@@ -189,7 +189,7 @@
             </dl>
             {% if predio.descripcion %}<h3>Descripción</h3><p class="pf-note">{{ predio.descripcion }}</p>{% endif %}
             {% if predio.observaciones %}<h3>Observaciones</h3><p class="pf-note">{{ predio.observaciones }}</p>{% endif %}
-            <h3>Potreros asociados</h3>
+            <h3 id="potreros-asociados">Potreros asociados</h3>
             {% for item in farm_card.plots %}
                 {% with potrero=item.plot ui=item.ui %}
                     <article class="detail-plot entity-card-flat" id="potrero-{{ potrero.pk }}">
@@ -279,4 +279,4 @@
     {{ predio.geojson|json_script:'predio-detail-geometry' }}
 {% endif %}
 {% endblock %}
-{% block extra_js %}{% if predio.geojson %}<script src="{% vendor 'leaflet/leaflet.js' 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' %}"></script>{% endif %}{% if predio.geojson %}<script src="{% static 'js/agro-basemap.js' %}?v=4"></script>{% endif %}<script src="{% static 'js/predio-detail.js' %}?v=7"></script>{% endblock %}
+{% block extra_js %}{% if predio.geojson %}<script src="{% vendor 'leaflet/leaflet.js' 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' %}"></script>{% endif %}{% if predio.geojson %}<script src="{% static 'js/agro-basemap.js' %}?v=9"></script>{% endif %}<script src="{% static 'js/predio-detail.js' %}?v=8"></script>{% endblock %}
