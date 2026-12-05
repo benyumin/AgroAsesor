@@ -1,40 +1,88 @@
 {% extends "body.html" %}
 {% load static %}
 {% block title %}Centro de administración · AgroAsesor{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/admin-gestion.css' %}?v=10">
+{% endblock %}
 {% block content %}
-    <div class="page-hero"><div><h1 class="page-title">Centro de administración</h1><p>Resumen de lo que los agricultores han registrado en AgroAsesor. Las cifras salen directamente de la base de datos.</p></div><a class="button" href="{% url 'admin:index' %}">Abrir Django Admin</a></div>
-    <section class="adm-section" aria-labelledby="adm-uso">
-        <h2 id="adm-uso" class="adm-title">Uso del sistema</h2>
-        <div class="adm-grid">
-            <article class="adm-stat"><span>Agricultores</span><strong>{{ stats.agricultores }}</strong><small>Cuentas de agricultor registradas</small></article>
-            <article class="adm-stat"><span>Predios</span><strong>{{ stats.predios }}</strong><small>Campos registrados</small></article>
-            <article class="adm-stat"><span>Potreros</span><strong>{{ stats.potreros }}</strong><small>{{ stats.potreros_con_cultivo }} con cultivo asignado</small></article>
-            <article class="adm-stat"><span>Cultivos registrados</span><strong>{{ stats.potreros_con_cultivo }}</strong><small>Potreros con cultivo · catálogo: {{ stats.cultivos_catalogo }} cultivos</small></article>
-            <article class="adm-stat"><span>Cálculos realizados</span><strong>{{ stats.calculos }}</strong><small>Cálculos guardados en potreros</small></article>
-            <article class="adm-stat"><span>Actividades registradas</span><strong>{{ stats.actividades }}</strong><small>{{ stats.actividades_pendientes }} pendientes · {{ stats.actividades_completadas }} completadas</small></article>
+    <div class="adm-hero">
+        <div>
+            <h1 class="page-title">Centro de administración</h1>
+            <p>Estado general de AgroAsesor: uso, cambios recientes y calidad del catálogo.</p>
+        </div>
+    </div>
+    {% include "partials/admin_tabs.html" %}
+
+    <div class="adm-cifras adm-kpis">
+        <a class="adm-cifra" href="{% url 'admin_usuarios' %}"><span class="adm-cifra-top"><span class="adm-cifra-ico"><i data-lucide="users" aria-hidden="true"></i></span>Agricultores activos</span><strong>{{ indicadores.agricultores_activos }}</strong></a>
+        <a class="adm-cifra" href="{% url 'admin_predios' %}"><span class="adm-cifra-top"><span class="adm-cifra-ico"><i data-lucide="map-pin" aria-hidden="true"></i></span>Predios registrados</span><strong>{{ indicadores.predios }}</strong></a>
+        <a class="adm-cifra" href="{% url 'admin_potreros' %}"><span class="adm-cifra-top"><span class="adm-cifra-ico"><i data-lucide="layers" aria-hidden="true"></i></span>Potreros registrados</span><strong>{{ indicadores.potreros }}</strong></a>
+        {% if indicadores.superficie %}<a class="adm-cifra" href="{% url 'admin_predios' %}"><span class="adm-cifra-top"><span class="adm-cifra-ico"><i data-lucide="ruler" aria-hidden="true"></i></span>Superficie total</span><strong>{{ indicadores.superficie|floatformat:"1g" }} <small>ha</small></strong></a>{% endif %}
+        <a class="adm-cifra" href="{% url 'admin_insumos' %}"><span class="adm-cifra-top"><span class="adm-cifra-ico"><i data-lucide="package" aria-hidden="true"></i></span>Productos del catálogo</span><strong>{{ indicadores.catalogo }}</strong></a>
+    </div>
+
+    <div class="adm-fila">
+        <section class="adm-panel" aria-labelledby="adm-actividad">
+            <div class="adm-panel-head"><div><h2 id="adm-actividad">Actividad reciente</h2><p>Últimos cambios en predios, potreros y cuentas.</p></div></div>
+            {% if actividad %}
+                <ul class="adm-feed">
+                    {% for e in actividad %}
+                        <li>
+                            <span class="adm-feed-ico"><i data-lucide="{{ e.icono }}" aria-hidden="true"></i></span>
+                            <div class="adm-feed-txt">
+                                <p>{{ e.accion }} {% if e.objeto %}{% if e.url %}<a href="{{ e.url }}">{{ e.objeto }}</a>{% else %}<strong>{{ e.objeto }}</strong>{% endif %}{% endif %}</p>
+                                <span>{{ e.quien }}</span>
+                            </div>
+                            <time datetime="{{ e.cuando|date:'c' }}">{{ e.cuando|date:"d-m-Y" }}<small>{{ e.cuando|date:"H:i" }}</small></time>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="adm-vacio">Todavía no hay cambios registrados.</p>
+            {% endif %}
+        </section>
+
+        <section class="adm-panel" aria-labelledby="adm-calidad">
+            <div class="adm-panel-head"><div><h2 id="adm-calidad">Calidad del catálogo</h2><p>Solo lo que requiere revisión.</p></div></div>
+            {% if calidad.hallazgos %}
+                <ul class="adm-hallazgos">
+                    {% for h in calidad.hallazgos %}
+                        <li class="adm-hallazgo is-{{ h.nivel }}">
+                            <details>
+                                <summary>
+                                    <span class="adm-hallazgo-txt"><strong>{{ h.titulo }}</strong><span>{{ h.explicacion }}</span></span>
+                                    <span class="adm-pill is-{{ h.nivel }}">{{ h.cantidad }}</span>
+                                    <i data-lucide="chevron-right" aria-hidden="true"></i>
+                                </summary>
+                                <ul class="adm-ejemplos">{% for texto, url in h.ejemplos %}<li><a href="{{ url }}">{{ texto }}</a></li>{% endfor %}</ul>
+                                {% if h.cantidad > h.ejemplos|length %}<a class="adm-link" href="{{ h.url_lista }}">Ver los {{ h.cantidad }} →</a>{% endif %}
+                            </details>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="adm-ok"><i data-lucide="shield-check" aria-hidden="true"></i>El catálogo no tiene productos por revisar.</p>
+            {% endif %}
+            {% if calidad.sag_sin_dosis %}
+                <p class="adm-info"><i data-lucide="info" aria-hidden="true"></i><span><strong>Informativo:</strong> {{ calidad.sag_sin_dosis }} productos SAG no tienen dosis publicada en la lista oficial. No es un error.</span></p>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="adm-panel" aria-labelledby="adm-sag">
+        <div class="adm-panel-head"><div><h2 id="adm-sag">Catálogos oficiales SAG</h2><p>{% if sag_importado %}Última importación: {{ sag_importado|date:"d-m-Y" }}{% else %}Aún no se importan las listas oficiales{% endif %}</p></div></div>
+        <div class="adm-sag">
+            {% for lista in listas_sag %}
+                <article>
+                    <h3>{{ lista.nombre }}</h3>
+                    <strong>{{ lista.total }}</strong><span class="adm-sag-unidad">registros</span>
+                    <dl>
+                        <div><dt>Vigentes</dt><dd>{{ lista.vigentes }}</dd></div>
+                        <div><dt>Retirados</dt><dd>{{ lista.retirados }}</dd></div>
+                        <div><dt>Actualización</dt><dd>{% if lista.fecha %}{{ lista.fecha|date:"d-m-Y" }}{% elif lista.fecha_texto %}{{ lista.fecha_texto|capfirst }}{% else %}Sin importar{% endif %}</dd></div>
+                    </dl>
+                </article>
+            {% endfor %}
         </div>
     </section>
-    <section class="adm-section" aria-labelledby="adm-calc">
-        <h2 id="adm-calc" class="adm-title">Qué se usa en los cálculos</h2>
-        <div class="adm-two">
-            <article class="card adm-rank">
-                <h3>Cultivos más usados</h3>
-                {% if stats.cultivos_mas_usados %}
-                    <ol>{% for fila in stats.cultivos_mas_usados %}<li><span class="adm-rank-name">{{ fila.nombre }}</span><span class="adm-bar" aria-hidden="true"><i style="width: {{ fila.porcentaje }}%"></i></span><span class="adm-rank-n">{{ fila.cantidad }} <small>({{ fila.porcentaje }}%)</small></span></li>{% endfor %}</ol>
-                    {% if stats.calculos_sin_cultivo %}<p class="muted adm-note">{{ stats.calculos_sin_cultivo }} cálculo{{ stats.calculos_sin_cultivo|pluralize }} no indica{{ stats.calculos_sin_cultivo|pluralize:"n" }} cultivo y no se cuenta{{ stats.calculos_sin_cultivo|pluralize:"n" }} aquí.</p>{% endif %}
-{% else %}<p class="muted">Todavía no hay cálculos con un cultivo indicado.</p>{% endif %}
-    </article>
-    <article class="card adm-rank">
-        <h3>Insumos más usados</h3>
-        {% if stats.insumos_mas_usados %}
-            <ol>{% for fila in stats.insumos_mas_usados %}<li><span class="adm-rank-name">{{ fila.nombre }}</span><span class="adm-bar" aria-hidden="true"><i style="width: {{ fila.porcentaje }}%"></i></span><span class="adm-rank-n">{{ fila.cantidad }} <small>({{ fila.porcentaje }}%)</small></span></li>{% endfor %}</ol>
-            {% if stats.calculos_sin_insumo %}<p class="muted adm-note">{{ stats.calculos_sin_insumo }} cálculo{{ stats.calculos_sin_insumo|pluralize }} no usa{{ stats.calculos_sin_insumo|pluralize:"n" }} un insumo del catálogo y no se cuenta{{ stats.calculos_sin_insumo|pluralize:"n" }} aquí.</p>{% endif %}
-{% else %}<p class="muted">Todavía no hay cálculos con un insumo del catálogo.</p>{% endif %}
-    </article>
-    </div>
-    {% if stats.calculos_por_operacion %}<p class="adm-ops"><strong>Cálculos por tipo:</strong> {% for fila in stats.calculos_por_operacion %}{{ fila.nombre }} {{ fila.cantidad }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
-    <p class="muted adm-note">Aquí se cuentan los <strong>cálculos</strong> que el agricultor guarda en un potrero. Las consultas (abrir una ficha, mirar el calendario o el catálogo) no se registran en el sistema, así que no se muestran como cifras.</p>
-    </section>
-    <section class="card adm-section"><h2>Cultivos base</h2><p>Carga la lista de cultivos de la zona central (cereales, hortalizas, frutales, forrajes y más) para que los agricultores puedan asignarlos a sus potreros. Son solo nombres: los rendimientos, densidades y dosis se registran aparte con su fuente. Es seguro repetirlo: solo agrega los que faltan.</p><form method="post" action="{% url 'cultivos_base' %}">{% csrf_token %}<button class="button" type="submit">Cargar cultivos base ({{ base_crops_total }})</button></form></section>
-    <section class="card adm-section"><h2>Catálogos</h2><p>Los cambios se guardan mediante Django Admin y requieren permisos sobre cada modelo.</p><div class="adm-links"><a href="{% url 'admin:core_cultivo_changelist' %}">Cultivos</a><a href="{% url 'admin:core_insumo_changelist' %}">Insumos</a><a href="{% url 'admin:core_zona_changelist' %}">Zonas</a></div><p class="muted">Administradores con acceso: {{ stats.administradores }}. No hay registro público de administradores; el acceso se asigna desde el servidor.</p></section>
 {% endblock %}

@@ -10,8 +10,28 @@ from .actividades import (  # noqa: F401
     activity_plan,
 )
 from .administracion import (  # noqa: F401
+    admin_comprobar_sistema,
     admin_panel,
     cultivos_base_cargar,
+)
+from .admin_fichas import (  # noqa: F401
+    admin_insumo_ficha,
+    admin_potrero_ficha,
+    admin_predio_ficha,
+    admin_usuario_ficha,
+)
+from .admin_gestion import (  # noqa: F401
+    admin_accion,
+    admin_insumo_form,
+    admin_insumos,
+    admin_potrero_form,
+    admin_potreros,
+    admin_predio_form,
+    admin_predios,
+    admin_semilla_form,
+    admin_semillas,
+    admin_usuario_editar,
+    admin_usuarios,
 )
 from .base import (  # noqa: F401
     JOURNEY_PAGES,

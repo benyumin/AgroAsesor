@@ -2,29 +2,47 @@
 """
 
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import redirect
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from ..auth import administrador_requerido
-from ..catalog import (
-    CROP_GROUPS,
-    ensure_base_crops,
-)
+from ..catalog import ensure_base_crops
+from .admin_comun import tabs_admin
 from .base import render_page
 
 
 @administrador_requerido
 def admin_panel(request):
-    from ..estadisticas import resumen_administrador
+    """Resumen: indicadores, actividad reciente, calidad del catálogo y catálogos oficiales SAG."""
+    from .. import panel_resumen as resumen
 
+    listas_sag = resumen.catalogo_sag()
     return render_page(
         request,
         'admin.html',
         'admin_panel',
         {
-            'stats': resumen_administrador(),
-            'base_crops_total': sum(len(names) for _group, names in CROP_GROUPS),
+            'indicadores': resumen.indicadores(),
+            'calidad': resumen.calidad_catalogo(),
+            'actividad': resumen.actividad(),
+            'listas_sag': listas_sag,
+            'sag_importado': resumen.ultima_importacion_sag(listas_sag),
+            'tabs': tabs_admin('resumen'),
         },
+    )
+
+
+@administrador_requerido
+@require_POST
+def admin_comprobar_sistema(request):
+    """Diagnóstico técnico bajo demanda (fuera del Resumen): comprueba cada servicio de verdad, sin credenciales."""
+    from ..panel_resumen import comprobar_sistema
+
+    resultado = comprobar_sistema()
+    return JsonResponse(
+        {'hora': timezone.localtime(resultado['hora']).isoformat(), 'servicios': resultado['servicios']}
     )
 
 
