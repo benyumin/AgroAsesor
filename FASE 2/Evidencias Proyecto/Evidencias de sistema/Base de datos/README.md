@@ -14,18 +14,14 @@ Evidencias de la base de datos del sistema, generadas el 4 de diciembre de 2026 
 
 | Archivo | Qué contiene |
 |---|---|
-| [Modelo_Entidad_Relacion.png](Modelo_Entidad_Relacion.png) · [.svg](Modelo_Entidad_Relacion.svg) | Diagrama entidad-relación general: las 20 tablas propias y `auth_user`, con sus claves y relaciones. |
-| [Modelo_Entidad_Relacion_completo.png](Modelo_Entidad_Relacion_completo.png) · [.svg](Modelo_Entidad_Relacion_completo.svg) · [.pdf](Modelo_Entidad_Relacion_completo.pdf) | El mismo diagrama con todas las columnas de cada tabla. El SVG y el PDF son vectoriales: se pueden ampliar sin perder calidad. |
+[.svg](Modelo_Entidad_Relacion_completo.svg) · [.pdf](Modelo_Entidad_Relacion_completo.pdf) | El mismo diagrama con todas las columnas de cada tabla. El SVG y el PDF son vectoriales: se pueden ampliar sin perder calidad. |
 | [Diccionario_de_Datos.md](Diccionario_de_Datos.md) | Las 30 tablas con sus columnas, tipos, claves, valores permitidos, restricciones, índices y relaciones. |
 | [Esquema_PostgreSQL.sql](Esquema_PostgreSQL.sql) | Script SQL que crea el esquema completo en una base PostgreSQL vacía. Solo estructura, sin datos. |
-| [Historial_de_Migraciones.md](Historial_de_Migraciones.md) | Las 29 migraciones de la aplicación, en orden, con su fecha y lo que cambió cada una. |
 | [Herramientas/generar_evidencias_bd.py](Herramientas/generar_evidencias_bd.py) | Script que genera todos los archivos anteriores a partir de las migraciones. |
 
 ## Modelo entidad-relación
 
-![Modelo entidad-relación de AgroAsesor](Modelo_Entidad_Relacion.png)
-
-La versión con todas las columnas está en `Modelo_Entidad_Relacion_completo` (PNG, SVG y PDF).
+![Modelo entidad-relación de AgroAsesor](Modelo_Entidad_Relacion_completo.svg)
 
 ## Cómo está organizada
 
