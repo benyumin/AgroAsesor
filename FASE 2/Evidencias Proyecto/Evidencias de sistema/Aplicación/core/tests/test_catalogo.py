@@ -623,7 +623,7 @@ class FichaTecnicaTests(CatalogoBase):
         html = respuesta.content.decode()
         self.assertEqual(avisos_de(html), [])
         self.assertIn(SEGUN_ETIQUETA, texto_visible(html))
-        self.assertEqual([chip['texto'] for chip in respuesta.context['status_chips']], ['Lista SAG orgánica vigente'])
+        self.assertEqual([chip['texto'] for chip in respuesta.context['status_chips']], ['Lista SAG orgánica vigente', 'Ficha técnica: pendiente de verificación'])
 
     def test_estar_en_la_lista_no_verifica_la_dosis(self):
         html = texto_visible(self.ficha(self.humus).content.decode())
@@ -780,9 +780,8 @@ class FichaTecnicaTests(CatalogoBase):
 
     def test_las_acciones_de_la_ficha_llevan_a_las_calculadoras(self):
         respuesta = self.ficha(self.urea)
-        self.assertIn('herramienta=alcanza', respuesta.context['availability_url'])
-        self.assertIn('insumo=%d' % self.urea.pk, respuesta.context['availability_url'])
-        self.assertEqual(self.client.get(respuesta.context['availability_url']).status_code, 200)
+        self.assertNotIn('availability_url', respuesta.context)  # «¿Me alcanza?» se retiró
+        self.assertIn('insumo=%d' % self.urea.pk, respuesta.context['calc_url'])
         self.assertEqual(self.client.get(respuesta.context['calc_url']).status_code, 200)
         self.assertTrue(respuesta.context['plan_url'].startswith('/actividades/nueva/?'))
         self.assertIn('insumo=%d' % self.urea.pk, respuesta.context['plan_url'])

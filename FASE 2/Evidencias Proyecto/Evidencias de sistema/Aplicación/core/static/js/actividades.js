@@ -211,7 +211,7 @@
       el(
         'span',
         'badge ' + (item.verified ? '' : 'amber'),
-        item.verified ? 'Verificado con fuente' : 'Información no verificada',
+        'Ficha técnica: ' + (item.sheetLabel || 'Pendiente de verificación').toLowerCase(),
       ),
     );
     const list = el('dl', 'facts');
