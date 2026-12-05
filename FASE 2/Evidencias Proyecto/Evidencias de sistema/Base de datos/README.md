@@ -73,31 +73,5 @@ Están en `Aplicación/core/management/commands/` y se ejecutan con `python mana
 | `estado_bd` | Muestra la ruta, el tamaño y el contenido de la base de datos en uso, y si es la oficial. |
 | `respaldar_bd` | Crea un respaldo fechado de la base de datos (seguro con la aplicación encendida). |
 
-## Cómo volver a generar estas evidencias
-
-Hace falta PostgreSQL (con `pg_dump`), Graphviz (`dot`) y las dependencias de la aplicación.
-
-1. Crea una base vacía y temporal, por ejemplo con `createdb agroasesor_evidencia`.
-2. Desde `FASE 2/Evidencias Proyecto/Evidencias de sistema/Aplicación` ejecuta:
-
-```bash
-# Linux o macOS
-DATABASE_URL=postgresql://usuario:clave@localhost:5432/agroasesor_evidencia \
-  python "../Base de datos/Herramientas/generar_evidencias_bd.py" --migrar --sin-ssl
-```
-
-```powershell
-# PowerShell (Windows)
-$env:DATABASE_URL = "postgresql://usuario:clave@localhost:5432/agroasesor_evidencia"
-python "..\Base de datos\Herramientas\generar_evidencias_bd.py" --migrar --sin-ssl
-```
-
-- `--migrar` aplica las migraciones y solo funciona sobre una base vacía: si la base ya tiene tablas, el script se detiene.
-- `--sin-ssl` es para un PostgreSQL local sin SSL: `settings.py` exige SSL con cualquier base PostgreSQL.
-- El script solo lee la estructura. No lee datos de las tablas ni debe apuntarse a la base de producción.
-
-Cuando cambie el esquema (nuevas migraciones) se vuelve a ejecutar y los archivos se actualizan. Las descripciones de las columnas están en el propio script (`GLOSARIO`).
-
-## Privacidad
 
 Estas evidencias contienen solo la estructura de la base. No incluyen datos de usuarios, credenciales, claves ni direcciones de conexión.
