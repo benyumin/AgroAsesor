@@ -2,7 +2,6 @@
 
 Base de datos relacional de AgroAsesor (PostgreSQL en producción, accedida con el ORM de Django). Documento generado el 2026-12-04.
 
-Se obtuvo aplicando las 29 migraciones de la aplicación (`core`, hasta la 0028) más las de Django sobre un PostgreSQL 16.15 vacío. Los **tipos, nulabilidad, claves, restricciones e índices** son los reales de PostgreSQL; las **descripciones, valores permitidos y valores por defecto** vienen de los modelos de Django (`core/models/`). No contiene datos de usuarios.
 
 **Resumen:** 30 tablas (20 propias `core_*` y 10 de Django), 306 columnas, 37 claves foráneas.
 
